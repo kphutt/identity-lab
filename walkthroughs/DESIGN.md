@@ -789,11 +789,13 @@ When "start experiment N" is invoked, generate:
   - Title + one-line description
   - Layer (which of the 5 stack layers)
   - What you'll learn (3-5 bullet points)
-  - How to run: `npm install && node run.js` (and `node run.js --no-pause` for full dump)
+  - How to run: `npm ci && node run.js` (and `node run.js --no-pause` for full dump)
   - Optional flags (if any)
   - Estimated time: ~X minutes
   - **After running, you should be able to:** (2-3 specific things the learner can now explain on a whiteboard. These are self-check criteria.)
 
-The experiment must work immediately: `cd walkthroughs/experiments/01-oidc-tokens && npm install && node run.js`
+The experiment must work immediately: `cd walkthroughs/experiments/01-oidc-tokens && npm ci && node run.js`
+
+Add the lesson to `walkthroughs/lessons.test.js`, with the result lines it must print. A lesson with no entry there fails the check.
 
 After verification, commit. Then anyone can clone and run.

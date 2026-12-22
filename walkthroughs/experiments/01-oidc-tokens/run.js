@@ -520,10 +520,12 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
             audience: 'client-app-xyz',
           });
           console.log(`  Result: ACCEPTED (unexpected!)`);
-        } catch {
+        } catch (e) {
           console.log(`  Signature ✓  Expiry ✓  Audience ✓  Issuer... MISMATCH.`);
           console.log();
           console.log(`  Result: REJECTED ✅`);
+          console.log();
+          console.log(`  Error: "${e.message}"`);
         }
 
         console.log();

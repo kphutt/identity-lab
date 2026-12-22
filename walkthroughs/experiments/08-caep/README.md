@@ -21,7 +21,7 @@ Construct and verify real Security Event Tokens (SETs) using jose — the payoff
 ## How to run
 
 ```bash
-npm install
+npm ci
 node run.js
 ```
 

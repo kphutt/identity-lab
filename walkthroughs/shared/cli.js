@@ -1,14 +1,19 @@
+import { execSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
+
+// Installs exactly what the lesson's package-lock.json names, and runs no package install scripts.
+export function installDeps(dir) {
+  execSync('npm ci --ignore-scripts --no-audit --no-fund', { cwd: dir, stdio: 'inherit' });
+}
 
 export async function ensureDeps(importMetaUrl) {
   const { existsSync } = await import('node:fs');
   const { dirname, join } = await import('node:path');
   const { fileURLToPath } = await import('node:url');
-  const { execSync } = await import('node:child_process');
   const dir = dirname(fileURLToPath(importMetaUrl));
   if (!existsSync(join(dir, 'node_modules'))) {
-    console.log('\n  Dependencies not installed. Running npm install...\n');
-    execSync('npm install --no-audit --no-fund', { cwd: dir, stdio: 'inherit' });
+    console.log('\n  Dependencies not installed. Running npm ci...\n');
+    installDeps(dir);
     console.log();
   }
 }
