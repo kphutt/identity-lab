@@ -351,7 +351,7 @@ async function main() {
   possible. The authenticator knows WHO you are at this site — the RP
   doesn't need to ask first.
 
-  🎯 INTERVIEW ALERT: "What is a passkey and how does it differ from a
+  🎯 Common question: "What is a passkey and how does it differ from a
      regular WebAuthn credential?"
      A passkey is a discoverable credential (residentKey: "required")
      stored ON the authenticator. The authenticator can find it without
@@ -405,7 +405,7 @@ ${hwLabels.map(l => '  ' + l).join('\n')}
   Device-bound credentials increment the counter normally.
   Counter=0 → 1 → 2 → ... Clone detection works as designed.
 
-  🎯 INTERVIEW ALERT: "What do the backup flags (BE/BS) tell the RP?"
+  🎯 Common question: "What do the backup flags (BE/BS) tell the RP?"
      BE (Backup Eligible) = credential CAN sync to cloud. BS (Backup
      State) = credential HAS synced. RP can make policy decisions:
      require BE=0 for admin accounts (must be device-bound). If BE=1
@@ -515,7 +515,7 @@ ${hwLabels.map(l => '  ' + l).join('\n')}
     ✗ No recovery if YubiKey is lost (register backup keys!)
     ✗ Worse UX — user must carry a physical device
 
-  🎯 INTERVIEW ALERT: "What's the difference between a synced passkey
+  🎯 Common question: "What's the difference between a synced passkey
      and a device-bound credential?"
      Synced: private key backed up in cloud (iCloud, Google). Easy
      recovery, great UX. But trust chain includes cloud provider.
@@ -591,7 +591,7 @@ ${passkeyAuthLabels.map(l => '    ' + l).join('\n')}
   The RP also receives userHandle (the user.id from registration),
   which identifies the account — no username entry needed.
 
-  🎯 INTERVIEW ALERT: "How does conditional UI work for passkeys?"
+  🎯 Common question: "How does conditional UI work for passkeys?"
      Browser calls navigator.credentials.get() with mediation:
      "conditional". Instead of a WebAuthn modal, passkeys appear in
      the username field's autofill dropdown alongside saved passwords.

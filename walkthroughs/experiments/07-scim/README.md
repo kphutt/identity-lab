@@ -13,7 +13,7 @@ Explore the full user lifecycle through SCIM (RFC 7644) — creating users with 
 - PATCH operations (replace, add, remove) with the PatchOp schema
 - Why PUT replaces the entire resource and deletes missing fields
 - The DELETE cascade: disable → revoke sessions → emit SET event → downstream kills sessions
-- The revocation timing gap: minutes without CAEP, milliseconds with it
+- The revocation timing gap: without CAEP it lasts until the token expires, with CAEP until the signal arrives
 - SCIM vs JIT provisioning tradeoffs
 - The full identity lifecycle from proofing through deprovisioning
 

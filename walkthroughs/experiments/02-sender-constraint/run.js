@@ -149,7 +149,7 @@ async function main() {
   this token (network sniffing, log exposure, XSS), they can use it from
   any machine, any client, any location. Possession = access.
 
-  🎯 INTERVIEW ALERT: "Why are bearer tokens dangerous?"
+  🎯 Common question: "Why are bearer tokens dangerous?"
      A bearer token has no sender binding. Anyone who possesses it can
      use it. Theft (via logs, XSS, network interception) gives the
      attacker full access until the token expires.
@@ -206,7 +206,7 @@ async function main() {
     }
   }
 
-  🎯 INTERVIEW ALERT: "How does DPoP bind a token to a client?"
+  🎯 Common question: "How does DPoP bind a token to a client?"
      The AS puts a \`cnf.jkt\` (JWK Thumbprint) in the access token.
      On every API call, the client sends a DPoP proof signed with its
      private key. The RS computes the thumbprint from the proof's public
@@ -459,7 +459,7 @@ async function main() {
           the client doesn't have a token yet, so there's no ath.
   }
 
-  🎯 INTERVIEW ALERT: "What's the difference between ath and at_hash?"
+  🎯 Common question: "What's the difference between ath and at_hash?"
      at_hash = left-half of SHA-256 (16 bytes, 22 chars base64url),
      used in OIDC ID tokens for compactness.
      ath = full SHA-256 (32 bytes, ${ath.length} chars base64url),
@@ -500,7 +500,7 @@ async function main() {
   constrained tokens MANDATORY. You must use DPoP or mTLS — bearer
   tokens are not allowed.
 
-  🎯 INTERVIEW ALERT: "DPoP vs mTLS — when do you pick which?"
+  🎯 Common question: "DPoP vs mTLS — when do you pick which?"
      DPoP for public clients (browsers, mobile) — works through proxies,
      per-request binding, key in WebCrypto. mTLS for confidential clients
      (backend services) — transport-layer, per-connection, needs PKI.
@@ -636,7 +636,7 @@ async function main() {
   console.log();
   console.log(`  Status: W3C draft specification, Chrome implementation in progress.`);
   console.log();
-  console.log(`  🎯 INTERVIEW ALERT: "Why is DBSC needed if you already have DPoP?"`);
+  console.log(`  🎯 Common question: "Why is DBSC needed if you already have DPoP?"`);
   console.log(`     DPoP binds ACCESS TOKENS to the client's key, but session COOKIES`);
   console.log(`     remain bearer credentials. Infostealers steal cookies, not tokens.`);
   console.log(`     DBSC binds cookies to the device's TPM — stolen cookies can't be`);

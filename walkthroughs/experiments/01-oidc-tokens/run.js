@@ -232,7 +232,7 @@ async function main() {
           multiple values, azp identifies the specific client. If aud
           is a single value and matches azp, azp is optional.
 
-    🎯 INTERVIEW ALERT: "What's the difference between sub and aud?"
+    🎯 Common question: "What's the difference between sub and aud?"
        sub = the user's identity (WHO is authenticated)
        aud = the token's intended recipient (WHO should accept it)
        Confusing them is the confused deputy vulnerability.
@@ -243,7 +243,7 @@ async function main() {
           Different from PKCE: nonce protects the ID token,
           PKCE protects the auth code (see Experiment 4).
 
-    🎯 INTERVIEW ALERT: "What's the difference between nonce and PKCE?"
+    🎯 Common question: "What's the difference between nonce and PKCE?"
        nonce binds the ID token to the auth request (replay prevention).
        PKCE binds the auth code to the client (interception prevention).
        They protect different artifacts at different protocol steps.
@@ -281,7 +281,7 @@ async function main() {
           authenticated. "hwk" = hardware key, "face" = biometric.
           This is the audit trail — acr is the policy classification.
 
-    🎯 INTERVIEW ALERT: "What's the difference between acr and amr?"
+    🎯 Common question: "What's the difference between acr and amr?"
        acr = assurance level (policy classification)
        amr = specific methods used (audit trail)
        RP requests minimum acr; IdP returns what it achieved + amr.
@@ -429,7 +429,7 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
         console.log(`  Cross-service calls use token exchange (RFC 8693) to get a`);
         console.log(`  new token with the correct audience.`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "What's the confused deputy problem?"`);
+        console.log(`  🎯 Common question: "What's the confused deputy problem?"`);
         console.log(`     A middle service forwards a token to a downstream service.`);
         console.log(`     Without aud checking, the downstream accepts it. The fix is`);
         console.log(`     audience validation + token exchange for cross-service calls.`);
@@ -470,7 +470,7 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
         console.log(`  theft. If you accept expired tokens, a stolen token is useful`);
         console.log(`  forever.`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "Why not just use long-lived tokens?"`);
+        console.log(`  🎯 Common question: "Why not just use long-lived tokens?"`);
         console.log(`     Shorter TTL = smaller theft window. The tradeoff: too short =`);
         console.log(`     constant re-auth. CAEP (Continuous Access Evaluation Protocol,`);
         console.log(`     Experiment 8) closes the gap — revoke in real time instead of`);

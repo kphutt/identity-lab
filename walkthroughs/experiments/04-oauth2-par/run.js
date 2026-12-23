@@ -154,7 +154,7 @@ async function main() {
        │                    │<────────────────────────│
        └                    └                         └
 
-  🎯 INTERVIEW ALERT: "Why is the token exchange done server-to-server?"
+  🎯 Common question: "Why is the token exchange done server-to-server?"
      The authorization code is exchanged over a direct server-to-server
      connection (back channel), not through the browser. This prevents
      the tokens from being exposed in browser history, logs, or to
@@ -209,7 +209,7 @@ async function main() {
           to verify the challenge later. Never use "plain" — it sends
           the verifier in the clear.
 
-  🎯 INTERVIEW ALERT: "What's the difference between state and nonce?"
+  🎯 Common question: "What's the difference between state and nonce?"
      state = CSRF protection on the redirect (client generates, checks
      on callback). nonce = replay protection for the ID token (echoed
      in the token, client checks). They protect different things at
@@ -502,7 +502,7 @@ async function main() {
         console.log(`  request_uri to find the real parameters, which were delivered`);
         console.log(`  server-to-server and authenticated.`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "What is PAR and why does FAPI 2.0 require it?"`);
+        console.log(`  🎯 Common question: "What is PAR and why does FAPI 2.0 require it?"`);
         console.log(`     PAR (RFC 9126) lets the client POST params to the AS`);
         console.log(`     server-to-server. AS returns opaque request_uri. Browser`);
         console.log(`     sees only client_id + request_uri. Prevents parameter`);
@@ -608,7 +608,7 @@ async function main() {
         console.log(`    Match: ${recomputed === codeChallenge ? 'YES ✅' : 'NO ✗'}`);
         console.log(`    → Result: ACCEPTED ✅  Tokens issued to legitimate client.`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "How does PKCE prevent the authorization`);
+        console.log(`  🎯 Common question: "How does PKCE prevent the authorization`);
         console.log(`     code interception attack?"`);
         console.log(`     Client sends SHA-256 hash (code_challenge) in auth request.`);
         console.log(`     Verifier sent server-to-server in token exchange. Attacker`);

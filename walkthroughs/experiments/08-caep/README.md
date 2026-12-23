@@ -1,6 +1,6 @@
 # Experiment 8: CAEP / Shared Signals Framework
 
-Construct and verify real Security Event Tokens (SETs) using jose — the payoff for Experiment 7's revocation timing gap. See how CAEP pushes real-time security events (session revoked, credential compromised, claims changed) to close the JWT revocation gap from minutes to milliseconds.
+Construct and verify real Security Event Tokens (SETs) using jose — the payoff for Experiment 7's revocation timing gap. See how CAEP pushes real-time security events (session revoked, credential compromised, claims changed) so a service can end a session without waiting for the token to expire.
 
 ## Layer
 
@@ -15,7 +15,7 @@ Construct and verify real Security Event Tokens (SETs) using jose — the payoff
 - Session-revoked SET triggered by SCIM DELETE (Experiment 7)
 - Credential-change SET for compromised passkeys with iss_sub subject format
 - Token-claims-change SET showing stale access token vs current claims
-- The JWT revocation gap: minutes without CAEP, milliseconds with it
+- The JWT revocation gap: without CAEP it lasts until the token expires, with CAEP until the signal arrives
 - Static TTL vs signal-based lifetime comparison
 
 ## How to run
@@ -42,7 +42,7 @@ node run.js --no-pause
 - Explain what a SET is and how it differs from an access token (typ, key fields, purpose)
 - Describe SSF transmitters, receivers, and streams
 - Walk through the 6 steps a receiver takes to verify and act on a SET
-- Explain how CAEP closes the JWT revocation gap from minutes to milliseconds
+- Explain how CAEP shortens the JWT revocation gap
 - Explain why ALL sessions must be revoked for a compromised credential
 - Describe how token-claims-change events solve the embedded claims freshness problem
 - Compare static TTL vs signal-based lifetimes (tradeoffs, failure modes, infrastructure)

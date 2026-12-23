@@ -277,13 +277,13 @@ ${'═'.repeat(66)}
     }
   }
 
-  🎯 INTERVIEW ALERT: "What is a SET and how does it differ from an access token?"
+  🎯 Common question: "What is a SET and how does it differ from an access token?"
      A SET (RFC 8417) is a JWT with typ "secevent+jwt" that carries an
      event notification, not an access grant. It tells the receiver
      something happened (session revoked, credential compromised, etc.).
      Access tokens authorize API calls; SETs trigger security actions.
 
-  🎯 INTERVIEW ALERT: "What's the difference between SSF and CAEP?"
+  🎯 Common question: "What's the difference between SSF and CAEP?"
      SSF (Shared Signals Framework) is the delivery plumbing —
      transmitters, receivers, streams, push/poll delivery. CAEP is
      an event profile that defines what the events mean (session-revoked,
@@ -369,11 +369,11 @@ ${'═'.repeat(66)}
   console.log(`    ✅ Step 6: Kill session immediately`);
   console.log(`       Session "${eventData.subject.id}" terminated.`);
   console.log(`       Next API call with this session → 401 Unauthorized.`);
-  console.log(`       Gap: milliseconds, not minutes.`);
+  console.log(`       No wait for the token to expire.`);
   console.log();
 
-  console.log(`  All 6 steps completed. The session is dead within milliseconds`);
-  console.log(`  of the SCIM DELETE that triggered the event.`);
+  console.log(`  All 6 steps completed. The session ends once the SET arrives and`);
+  console.log(`  is checked, not when the token expires.`);
   console.log();
   console.log(`  Note: SSF also supports poll-based delivery, where the receiver`);
   console.log(`  periodically fetches events from the transmitter (GET /events).`);
@@ -468,13 +468,13 @@ ${'═'.repeat(66)}
         console.log(`    ✅ 6. Action: session "${subj1.id}" TERMINATED`);
         console.log();
         console.log(`  The session is dead. Next API call → 401 Unauthorized.`);
-        console.log(`  Total time from SCIM DELETE to session kill: milliseconds.`);
+        console.log(`  The service did not wait for the token to expire.`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "How does CAEP solve the JWT revocation gap?"`);
+        console.log(`  🎯 Common question: "How does CAEP solve the JWT revocation gap?"`);
         console.log(`     When a user is deprovisioned (SCIM DELETE), the IdP pushes a`);
         console.log(`     session-revoked SET to the resource server. The receiver verifies`);
         console.log(`     the SET signature, finds the session, and kills it immediately —`);
-        console.log(`     regardless of token expiry. Minutes → milliseconds.`);
+        console.log(`     regardless of token expiry.`);
       },
     },
     {
@@ -559,7 +559,7 @@ ${'═'.repeat(66)}
         console.log();
         console.log(`  Not just one session — ALL sessions for this user are terminated.`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "Why revoke ALL sessions for a compromised credential?"`);
+        console.log(`  🎯 Common question: "Why revoke ALL sessions for a compromised credential?"`);
         console.log(`     Sessions derive from authentication. If the credential is`);
         console.log(`     compromised, every session it established is suspect. A stolen`);
         console.log(`     passkey means the attacker could have authenticated as this user`);
@@ -730,26 +730,26 @@ ${'═'.repeat(66)}
         console.log(`  min 2       DELETE /Users/${userId}`);
         console.log(`              └─ User disabled in IdP.`);
         console.log();
-        console.log(`  min 2.000   SET event emitted (session-revoked)`);
+        console.log(`  min 2       SET event emitted (session-revoked)`);
         console.log(`              └─ IdP pushes revocation signal to all downstream.`);
         console.log();
-        console.log(`  min 2.001   Downstream receives SET → session killed  ✅`);
+        console.log(`  on arrival  Downstream receives SET → session killed  ✅`);
         console.log(`              └─ Token still technically "valid" but session is dead.`);
         console.log();
         console.log(`  min 3       API call with token → REJECTED  ✅`);
         console.log(`              └─ Session already terminated. Access denied.`);
         console.log();
-        console.log(`  Gap: milliseconds. Not minutes — milliseconds.`);
+        console.log(`  Gap: only the time the SET takes to arrive and be checked.`);
         console.log();
         console.log(`  The math:`);
         console.log(`    Without CAEP: TTL (${tokenTTL / 60} min) − time elapsed (2 min) = ${(tokenTTL / 60) - 2} min gap`);
-        console.log(`    With CAEP:    SET delivery + verification ≈ 1-10 ms`);
+        console.log(`    With CAEP:    SET delivery time + verification time (not measured here)`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "What is the JWT revocation gap?"`);
+        console.log(`  🎯 Common question: "What is the JWT revocation gap?"`);
         console.log(`     Self-contained JWTs can't be revoked until they expire. With a`);
         console.log(`     ${tokenTTL / 60}-minute TTL and deprovisioning at minute 2, that's 8 minutes of`);
-        console.log(`     unauthorized access. CAEP closes this gap to milliseconds by`);
-        console.log(`     pushing real-time revocation signals to downstream services.`);
+        console.log(`     unauthorized access. With CAEP, the IdP pushes a revocation signal,`);
+        console.log(`     so a service can end the session when the signal arrives.`);
       },
     },
     {
@@ -760,7 +760,7 @@ ${'═'.repeat(66)}
         console.log(`  ┌──────────────────────┬──────────────────────────┬──────────────────────────┐`);
         console.log(`  │                      │  Static TTL              │  CAEP (Signal-Based)     │`);
         console.log(`  ├──────────────────────┼──────────────────────────┼──────────────────────────┤`);
-        console.log(`  │  Revocation speed    │  Waits for token expiry. │  Milliseconds. SET       │`);
+        console.log(`  │  Revocation speed    │  Waits for token expiry. │  Gap = SET delivery. SET │`);
         console.log(`  │                      │  Gap = remaining TTL.    │  pushed immediately.     │`);
         console.log(`  ├──────────────────────┼──────────────────────────┼──────────────────────────┤`);
         console.log(`  │  TTL role            │  Security boundary.      │  Cache duration. How     │`);
@@ -780,7 +780,7 @@ ${'═'.repeat(66)}
         console.log(`  └──────────────────────┴──────────────────────────┴──────────────────────────┘`);
         console.log();
         console.log(`  The tradeoff: static TTL is simpler (no event infrastructure) but has`);
-        console.log(`  a revocation gap. CAEP eliminates the gap but requires transmitter/`);
+        console.log(`  a revocation gap. CAEP shortens the gap but requires transmitter/`);
         console.log(`  receiver infrastructure and stream management.`);
         console.log();
 
@@ -827,7 +827,8 @@ ${'═'.repeat(66)}
   A: SSF (Shared Signals Framework) is the delivery plumbing
      (transmitters, receivers, streams). CAEP is the event profile
      (session-revoked, credential-change, etc.) that rides on SSF.
-     Together they close the JWT revocation gap (minutes → ms).
+     Together they shorten the JWT revocation gap: a service can end
+     a session when the SET arrives, before the token expires.
 
   Q: What is a SET?
   A: Security Event Token (RFC 8417). A JWT with typ secevent+jwt
@@ -846,8 +847,8 @@ ${'═'.repeat(66)}
      every session it established is suspect.
 
   Q: Static TTL vs CAEP?
-  A: Static: TTL is security boundary, gap = minutes.
-     CAEP: TTL becomes cache duration, gap = milliseconds.
+  A: Static: TTL is security boundary, gap = time left on token.
+     CAEP: TTL becomes cache duration, gap = SET delivery time.
      CAEP needs transmitter/receiver infrastructure.
 
 ${'═'.repeat(66)}
@@ -858,7 +859,7 @@ ${'═'.repeat(66)}
   console.log(`  PRACTICE: Close this terminal. Explain out loud what a Security`);
   console.log(`  Event Token is (typ, key fields, how it differs from an access`);
   console.log(`  token), the 6 steps a receiver takes to verify and act on one, and`);
-  console.log(`  how CAEP closes the JWT revocation gap from minutes to milliseconds.`);
+  console.log(`  how CAEP shortens the JWT revocation gap.`);
   console.log(`  Then come back and check.`);
   console.log();
 

@@ -450,7 +450,7 @@ ${flagsLabels.map(l => '               ' + l).join('\n')}
     COSE -2 (x bytes)    → JWK "x": "${credentialPublicJwk.x}"
     COSE -3 (y bytes)    → JWK "y": "${credentialPublicJwk.y}"
 
-  🎯 INTERVIEW ALERT: "What is CTAP2 and how does it relate to WebAuthn?"
+  🎯 Common question: "What is CTAP2 and how does it relate to WebAuthn?"
      CTAP2 (Client To Authenticator Protocol 2) is how the browser talks
      to the authenticator via CBOR over USB/NFC/BLE. The browser handles
      origin binding; the authenticator handles key generation and user
@@ -497,7 +497,7 @@ ${flagsLabels.map(l => '               ' + l).join('\n')}
           Allows the RP to restrict credential use to same-origin
           contexts only.
 
-  🎯 INTERVIEW ALERT: "How does WebAuthn prevent phishing?"
+  🎯 Common question: "How does WebAuthn prevent phishing?"
      The browser sets the origin field in clientDataJSON to the actual
      page URL — the user and attacker cannot override it. Additionally,
      credentials are bound to the rpId (domain). The authenticator won't
@@ -631,7 +631,7 @@ ${flagsLabels.map(l => '               ' + l).join('\n')}
 
   All checks passed. User authenticated.
 
-  🎯 INTERVIEW ALERT: "How does biometric authentication work in WebAuthn?"
+  🎯 Common question: "How does biometric authentication work in WebAuthn?"
      The authenticator matches the biometric locally — fingerprint or
      face never leaves the device. The RP only sees the UV bit (User
      Verified: yes/no). No biometric data is ever transmitted. The RP
