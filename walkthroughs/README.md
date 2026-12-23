@@ -84,4 +84,4 @@ This runs `npm ci` and then the lesson, for all nine, and prints a count such as
 
 ## Requirements
 
-Node.js 18+. Nothing else.
+Node.js 18 or later, and network access to install a lesson's packages with `npm ci`. After that, the lessons need no browser, accounts or credentials.
