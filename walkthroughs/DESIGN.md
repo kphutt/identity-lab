@@ -53,9 +53,9 @@ Every step still: says what's about to happen, shows the data with field-level a
 
 Exception: when mocking HTTP-based protocols (OAuth2 flows, SCIM), simulate HTTP conceptually — print the request object and response object as narrated JSON, don't actually open ports.
 
-### Principle 3: Interview callouts
+### Principle 3: Common questions
 
-3-5 🎯 INTERVIEW ALERT per experiment. Each MUST include the specific question AND a concise answer (2-3 sentences). Not topic flags.
+3-5 `🎯 Common question:` callouts per experiment. Each MUST include the specific question AND a concise answer (2-3 sentences). Not topic flags.
 
 ### Principle 4: Comparison runs (via exploration or automatic)
 
@@ -76,7 +76,7 @@ Two approaches depending on context:
 
 ### Principle 5: Summary card as self-test
 
-End every experiment with a ╔══╗ bordered card containing: key structures covered, 3-5 interview Q&A pairs. The card header must say: "Cover the answers below. Try to answer each from memory." Frame it as active recall, not a reference sheet.
+End every experiment with a ╔══╗ bordered card containing: key structures covered, 3-5 Q&A pairs. The card header must say: "Cover the answers below. Try to answer each from memory." Frame it as active recall, not a reference sheet.
 
 ### Principle 6: Exploration points
 
@@ -95,7 +95,7 @@ Every exploration point's "Continue" option must show concrete content — a sum
 
 ### Principle 7: Practice prompt
 
-After the summary card, end with a ⏸ PRACTICE block. One specific articulation exercise: "Close this terminal. Explain out loud [specific concept]. Then come back and check." The exercise should target the most likely interview question for that experiment.
+After the summary card, end with a ⏸ PRACTICE block. One specific articulation exercise: "Close this terminal. Explain out loud [specific concept]. Then come back and check." The exercise should target the most common question about that experiment.
 
 ### Principle 8: Inspectability
 
@@ -119,7 +119,7 @@ No unannotated fields. If it appears in the output, it gets an explanation. This
 
 ### Principle 11: Terminology on first use, reminders on reuse
 
-Every acronym, protocol name, and technical term must be expanded and explained on first use within an experiment. Not just the expansion — what it IS, what it DOES, and why the learner should care. The learner should be able to say the term confidently in an interview after seeing it once.
+Every acronym, protocol name, and technical term must be expanded and explained on first use within an experiment. Not just the expansion — what it IS, what it DOES, and why the learner should care. The learner should be able to say the term confidently after seeing it once.
 
 When a term from a previous experiment reappears in a later experiment, include a one-line parenthetical reminder on first reuse. Example: "aud (audience — who the token is for, from Experiment 1)". The learner should never need to go back to a previous experiment to remember what a term means.
 
@@ -127,7 +127,7 @@ When a term from a previous experiment reappears in a later experiment, include 
 
 ## Canonical Output Example
 
-Every experiment must match this formatting style. This shows the step-through flow, exploration point with menu, field annotations, interview alerts, summary card, and practice prompt:
+Every experiment must match this formatting style. This shows the step-through flow, exploration point with menu, field annotations, common questions, summary card, and practice prompt:
 
 ```
 ╔══════════════════════════════════════════════════════════════════╗
@@ -180,7 +180,7 @@ every claim, validates them step by step, and then breaks them.
           Service A checks: "is aud ME?" If not, REJECT.
           This prevents the confused deputy attack.
 
-    🎯 INTERVIEW ALERT: "What's the difference between sub and aud?"
+    🎯 Common question: "What's the difference between sub and aud?"
        sub = the user's identity (WHO is authenticated)
        aud = the token's intended recipient (WHO should accept it)
        Confusing them is the confused deputy vulnerability.
@@ -193,7 +193,7 @@ every claim, validates them step by step, and then breaks them.
         ↳ Authentication Methods References. HOW the user actually
           authenticated. "hwk" = hardware key, "face" = biometric.
 
-    🎯 INTERVIEW ALERT: "What's the difference between acr and amr?"
+    🎯 Common question: "What's the difference between acr and amr?"
        acr = assurance level (policy classification)
        amr = specific methods used (audit trail)
        RP requests minimum acr; IdP returns what it achieved + amr.
@@ -235,7 +235,7 @@ every claim, validates them step by step, and then breaks them.
   Cross-service calls use token exchange (RFC 8693) to get a
   new token with the correct audience.
 
-  🎯 INTERVIEW ALERT: "What's the confused deputy problem?"
+  🎯 Common question: "What's the confused deputy problem?"
      A middle service forwards a token to a downstream service.
      Without aud checking, the downstream accepts it. The fix is
      audience validation + token exchange for cross-service calls.
@@ -266,10 +266,10 @@ every claim, validates them step by step, and then breaks them.
   theft. If you accept expired tokens, a stolen token is useful
   forever.
 
-  🎯 INTERVIEW ALERT: "Why not just use long-lived tokens?"
+  🎯 Common question: "Why not just use long-lived tokens?"
      Shorter TTL = smaller theft window. The tradeoff: too short =
-     constant re-auth. CAEP (Experiment 8) closes the gap — revoke
-     in real time instead of waiting for expiry.
+     constant re-auth. CAEP (Experiment 8) shortens the gap — revoke
+     on a signal instead of waiting for expiry.
 
                                                 ▸ press ENTER ◂
 
@@ -305,7 +305,7 @@ every claim, validates them step by step, and then breaks them.
 - `━━━` line separators between steps
 - `╔══╗` box for title block and summary card only
 - `↳` for field annotations, indented 8 spaces under the field
-- `🎯 INTERVIEW ALERT:` inline in the flow, not in separate boxes
+- `🎯 Common question:` inline in the flow, not in separate boxes
 - `❓ Pick a scenario to explore:` for exploration menus
 - `[N] ✓` for visited scenarios, `[N]` (no checkmark) for unvisited
 - `→ Continue` as last option in every exploration menu
@@ -394,7 +394,7 @@ Validation walkthrough — every check in order, narrated. Then an exploration p
 
 Exploration point — "Token Validation Lab":
 - **Skip audience check** → confused deputy attack. Token meant for Service A accepted by Service B. Show the attack, explain the fix (aud validation + token exchange).
-- **Accept an expired token** → expired 1 hour ago, sig still valid. Show rejection. Explain: short TTLs limit blast radius; CAEP (Continuous Access Evaluation Protocol, Experiment 8) closes the gap for real-time revocation.
+- **Accept an expired token** → expired 1 hour ago, sig still valid. Show rejection. Explain: short TTLs limit blast radius; CAEP (Continuous Access Evaluation Protocol, Experiment 8) shortens the gap by revoking on a signal.
 - **Verify with wrong key** → kid mismatch or different keypair. Show signature failure. Explain: this is what happens during botched key rotation (see Experiment 6).
 - **Accept token from untrusted issuer** → iss doesn't match the RP's trusted issuer list. Show rejection. Explain: issuer validation defines your trust boundary. Accepting tokens from unknown issuers means anyone can assert identity to your service.
 - **Continue (all checks passing)** → show the full validation chain succeeding, every check annotated. Then show the token exchange (RFC 8693) flow as the correct cross-service call pattern: client sends subject_token + audience parameter to the STS (Security Token Service — the server that performs token exchanges), gets back a new token with the correct aud. Show the exchange request and response with `↳` annotations for: grant_type (urn:ietf:params:oauth:grant-type:token-exchange), subject_token, subject_token_type, audience, and the response with the new access_token.
@@ -460,7 +460,7 @@ DBSC flow — walk through each step with narrated request/response:
 7. Server verifies signature against stored public key → session refreshed
 8. Attack scenario: stolen cookie on a different machine → attacker can't sign the challenge (no TPM private key) → session refresh fails → cookie is useless
 
-Note: DBSC can't be simulated with real TPM in Node. Mock the keypair generation and signature flow. Narrate what the TPM does. The protocol flow is real; the hardware binding is narrated. This is fine — the interview asks about the architecture, not TPM APIs.
+Note: DBSC can't be simulated with real TPM in Node. Mock the keypair generation and signature flow. Narrate what the TPM does. The protocol flow is real; the hardware binding is narrated. This is fine — the lesson is about the architecture, not TPM APIs.
 
 Per-site key scoping (each site gets its own keypair — prevents cross-site tracking). Status: W3C draft, Chrome implementation.
 
@@ -527,7 +527,7 @@ Exploration point — "RP Configuration Lab":
 - **Cloned authenticator (counter rollback)** → show counter going from 5 to 3. Explain: RP should flag or reject. The counter is the only cloned-key detection mechanism. Some authenticators (especially synced passkeys) always return 0 — in that case, counter checking is useless.
 - **Continue** → show the comparison summary of UV required vs discouraged (flags byte diff side by side), plus attestation none vs packed (what the RP knows in each case).
 
-Interview alerts:
+Common questions:
 - CTAP2: "Browser talks to authenticator via CTAP2 (CBOR over USB/NFC/BLE). Browser handles origin binding, authenticator handles key gen + user verification. Authenticator never sees origin; browser never sees private key."
 - Biometrics: "Authenticator matches biometric locally. The RP only sees the UV bit (yes/no). No biometric data ever leaves the authenticator."
 - **Phishing: "How does WebAuthn prevent phishing?" The BROWSER sets the origin field in clientDataJSON to the actual page URL. A phishing site at evil.com produces origin=evil.com. The RP checks this against its expected origin. Additionally, the credential is bound to the rpId (the domain). The authenticator won't use a credential registered at bank.com when asked by evil.com. Neither the user nor the attacker can override these bindings.**
@@ -700,8 +700,8 @@ SCIM (System for Cross-domain Identity Management, RFC 7644) — a REST API for 
 Exploration point — "Lifecycle Operations Lab":
 - **PATCH (surgical update)** → show the PATCH request changing active=false and adding an email. Show the before and after resource side by side. Only the specified fields changed, everything else preserved. Explain: PATCH is the safe update method for partial modifications.
 - **PUT (full replace)** → show a PUT request that includes name and active but OMITS the emails field. Show before: user has 2 emails. Show after: user has 0 emails — the emails field is GONE. Emails were DELETED because PUT replaces the ENTIRE resource; any field not in the PUT body is removed. Explain: this is why PATCH is safer. Never use PUT for partial updates. PUT means "this is the complete new state of this resource."
-- **DELETE with proper cascade** → DELETE /Users/123. Show the cascade step by step: (1) set active=false, (2) revoke all active sessions at downstream services, (3) emit a CAEP (Continuous Access Evaluation Protocol — real-time revocation signals, covered fully in Experiment 8) session-revoked event, (4) downstream resource servers receive the event and kill sessions within seconds. Show the SET event. Explain: deprovisioning must be fast. A terminated employee's access should be gone in seconds, not minutes.
-- **DELETE without CAEP** → same DELETE, but no CAEP event. Show: user is disabled in the IdP. But the user's existing sessions at downstream services (with valid JWTs from Experiment 1) continue working. With a 10-minute token TTL, that's up to 10 minutes of access after termination. Show the timeline: minute 0 → DELETE → minute 3 → API call → ACCEPTED (token still valid) → minute 10 → token expires → REJECTED. Explain: this is the revocation timing gap CAEP closes.
+- **DELETE with proper cascade** → DELETE /Users/123. Show the cascade step by step: (1) set active=false, (2) revoke all active sessions at downstream services, (3) emit a CAEP (Continuous Access Evaluation Protocol — real-time revocation signals, covered fully in Experiment 8) session-revoked event, (4) downstream resource servers receive the event and kill sessions without waiting for the token to expire. Show the SET event. Explain: deprovisioning must be fast. A terminated employee's access should be gone in seconds, not minutes.
+- **DELETE without CAEP** → same DELETE, but no CAEP event. Show: user is disabled in the IdP. But the user's existing sessions at downstream services (with valid JWTs from Experiment 1) continue working. With a 10-minute token TTL, that's up to 10 minutes of access after termination. Show the timeline: minute 0 → DELETE → minute 3 → API call → ACCEPTED (token still valid) → minute 10 → token expires → REJECTED. Explain: this is the revocation timing gap CAEP shortens.
 - **Continue** → SCIM vs JIT comparison. SCIM (push provisioning): IdP pushes create/update/delete to services independently of login. Full lifecycle control. JIT (Just-In-Time provisioning): user account created on first login using OIDC token claims (from Experiment 1) — no pre-provisioning needed. Tradeoff: SCIM handles the full lifecycle (pre-provision before first login, update attributes, deprovisioning) while JIT only creates on first auth and has no deprovisioning mechanism. Show a comparison table: provisioning timing, attribute updates, deprovisioning, complexity.
 
 Summary card: full identity lifecycle — IAL (Identity Assurance Level, NIST 800-63: IAL1 = self-asserted, IAL2 = remote identity proofing with photo ID + selfie, IAL3 = in-person verification with a trained operator) verification → WebAuthn registration (Experiment 3) → SCIM/JIT provisioning → authentication → session binding with DBSC (Experiment 2) → API access with DPoP (Experiment 2) → deprovisioning (SCIM DELETE + CAEP Experiment 8).
@@ -711,7 +711,7 @@ Summary card: full identity lifecycle — IAL (Identity Assurance Level, NIST 80
 ### Experiment 8: CAEP / Shared Signals Framework
 **Layer:** Enforcement
 
-CAEP (Continuous Access Evaluation Protocol) is part of the SSF (Shared Signals Framework — the umbrella spec that defines how transmitters publish events and receivers consume them). Services publish real-time security events so other services can react immediately. This solves the JWT revocation gap: self-contained tokens (from Experiment 1) can't be revoked until they expire, but CAEP signals tell the resource server to drop the session NOW.
+CAEP (Continuous Access Evaluation Protocol) is part of the SSF (Shared Signals Framework — the umbrella spec that defines how transmitters publish events and receivers consume them). Services publish real-time security events so other services can react immediately. This shortens the JWT revocation gap: self-contained tokens (from Experiment 1) can't be revoked until they expire, but CAEP signals tell the resource server to drop the session NOW.
 
 Key terms:
 - **Transmitter** — the service that detects a security event and sends it. Example: IdP detects password reset.
@@ -756,11 +756,11 @@ SET payload:
 HTTP push delivery: the transmitter POSTs the SET to the receiver's configured endpoint. The receiver verifies the SET signature against the transmitter's JWKS before acting on it.
 
 Exploration point — "Security Event Lab":
-- **Session revoked (deprovisioning)** → construct a session-revoked SET triggered by SCIM DELETE (from Experiment 7). Show the full JWT with every field annotated. Walk through the receiver's verification: (1) verify SET signature against transmitter's JWKS, (2) check iss is a trusted transmitter, (3) check jti for deduplication, (4) extract event type URI, (5) find the session by subject.id, (6) kill it immediately regardless of token expiry. Explain: the session is dead within seconds of the SCIM DELETE.
+- **Session revoked (deprovisioning)** → construct a session-revoked SET triggered by SCIM DELETE (from Experiment 7). Show the full JWT with every field annotated. Walk through the receiver's verification: (1) verify SET signature against transmitter's JWKS, (2) check iss is a trusted transmitter, (3) check jti for deduplication, (4) extract event type URI, (5) find the session by subject.id, (6) kill it immediately regardless of token expiry. Explain: the session ends once the SET arrives and is checked, not when the token expires. Give no delivery time, because the lesson does not measure one.
 - **Credential compromised** → construct a credential-change SET. Show: event data includes which credential was affected. Receiver action: revoke ALL sessions that were established using that credential. Explain: this is the response to a stolen passkey or leaked signing key. Even if the sessions are otherwise valid, the authentication that created them is no longer trustworthy.
 - **Token claims changed (role change)** → construct a token-claims-change SET. Show: user's group membership changed mid-session (e.g., removed from "admins" group). The access token (from Experiment 1) still says groups=["admins"] but the SET says that's stale. Receiver must re-evaluate authorization — either force a token refresh or revoke the session. Explain: this is why tokens with embedded claims have a freshness problem.
-- **No CAEP (static TTL only)** → show the revocation timing gap with concrete math. Token TTL = 10 minutes. User deprovisioned at minute 2. Timeline: minute 2 → SCIM DELETE → IdP disables user → minute 3 → API call with valid token → ACCEPTED (still valid for 7 more minutes) → minute 5 → API call → ACCEPTED → minute 10 → token expires → finally REJECTED. That's 8 minutes of unauthorized access. Then show the same timeline with CAEP: minute 2 → SCIM DELETE → CAEP session-revoked event sent → receiver kills session at minute 2.001 → minute 3 → API call → REJECTED. Gap reduced from 8 minutes to milliseconds.
-- **Continue** → signal-based lifetimes vs static TTLs summary. Static: pick a TTL and accept the gap (shorter TTL = smaller gap but more re-auth load on the IdP). Signal-based: use CAEP events to revoke on demand; token TTL becomes a performance optimization (how long to cache the authorization decision) rather than a security boundary. Show the tradeoff: static TTL is simpler (no event infrastructure) but has a revocation gap; CAEP eliminates the gap but requires transmitter/receiver infrastructure and stream management.
+- **No CAEP (static TTL only)** → show the revocation timing gap with concrete math. Token TTL = 10 minutes. User deprovisioned at minute 2. Timeline: minute 2 → SCIM DELETE → IdP disables user → minute 3 → API call with valid token → ACCEPTED (still valid for 7 more minutes) → minute 5 → API call → ACCEPTED → minute 10 → token expires → finally REJECTED. That's 8 minutes of unauthorized access. Then show the same timeline with CAEP: minute 2 → SCIM DELETE → CAEP session-revoked event sent → receiver kills the session when the event arrives → minute 3 → API call → REJECTED. The gap shrinks from 8 minutes to the time the event takes to arrive and be checked.
+- **Continue** → signal-based lifetimes vs static TTLs summary. Static: pick a TTL and accept the gap (shorter TTL = smaller gap but more re-auth load on the IdP). Signal-based: use CAEP events to revoke on demand; token TTL becomes a performance optimization (how long to cache the authorization decision) rather than a security boundary. Show the tradeoff: static TTL is simpler (no event infrastructure) but has a revocation gap; CAEP shortens the gap but requires transmitter/receiver infrastructure and stream management.
 
 Connection map (narrate after exploration): SCIM DELETE → triggers session-revoked SET. Credential compromise detected → triggers credential-change SET. Role change in directory → triggers token-claims-change SET. Show how layers 4 (Lifecycle) and 5 (Enforcement) work together.
 

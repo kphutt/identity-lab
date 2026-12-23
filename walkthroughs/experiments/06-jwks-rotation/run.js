@@ -168,7 +168,7 @@ async function main() {
           The RP knows what user data it can request.
   }
 
-  🎯 INTERVIEW ALERT: "What is OIDC Discovery?"
+  🎯 Common question: "What is OIDC Discovery?"
      A JSON document at https://issuer/.well-known/openid-configuration.
      The RP fetches it once and learns everything about the IdP: issuer
      URL, endpoints, supported algorithms, JWKS URI. The issuer field
@@ -236,7 +236,7 @@ async function main() {
   caches it for ${maxAge} seconds. During this window, the RP won't see any
   key changes. This is critical for rotation timing.
 
-  🎯 INTERVIEW ALERT: "How does kid-based key selection work?"
+  🎯 Common question: "How does kid-based key selection work?"
      The JWT header contains a "kid" (Key ID). The RP fetches the JWKS
      from jwks_uri, finds the key with the matching kid, and uses it
      to verify the signature. During rotation, multiple keys coexist
@@ -320,7 +320,7 @@ async function main() {
   }
 
   console.log(`
-  🎯 INTERVIEW ALERT: "What should an RP do when the kid doesn't match?"
+  🎯 Common question: "What should an RP do when the kid doesn't match?"
      Re-fetch the JWKS from the jwks_uri. The key may have been added
      during rotation. If it's still not found after re-fetch, reject
      the token. Never verify without the correct key.
@@ -555,7 +555,7 @@ async function main() {
         console.log(`  Integrity beats availability. Users re-authenticating is`);
         console.log(`  inconvenient. Accepting forged tokens is a security breach.`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "Should you immediately revoke a compromised`);
+        console.log(`  🎯 Common question: "Should you immediately revoke a compromised`);
         console.log(`     signing key?"`);
         console.log(`     Yes. Remove it from the JWKS immediately. Legitimate tokens`);
         console.log(`     signed with it will be rejected (users re-authenticate), but`);

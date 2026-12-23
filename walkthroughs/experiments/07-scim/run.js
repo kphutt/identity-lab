@@ -107,7 +107,7 @@ async function main() {
   Get deprovisioning wrong and a terminated employee keeps access for
   minutes. This experiment covers the REST API that pushes user lifecycle
   events to downstream services, and the revocation timing gap that
-  CAEP closes.
+  CAEP shortens.
 
   Builds on: Experiment 1 (OIDC tokens, JWTs)
              Experiment 2 (DPoP, DBSC session binding)
@@ -176,7 +176,7 @@ async function main() {
           "value" is the group ID, "display" is human-readable.
   }
 
-  🎯 INTERVIEW ALERT: "What is SCIM and why is it needed?"
+  🎯 Common question: "What is SCIM and why is it needed?"
      SCIM (RFC 7644) is a REST API for pushing user lifecycle events
      to downstream services. Without it, each service needs custom
      provisioning integration. The IdP/HR system pushes create, update,
@@ -390,7 +390,7 @@ async function main() {
         console.log(`  deleted. PUT means "this is the complete new state of this resource."`);
         console.log(`  If you omit a field, you're saying "this field should not exist."`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "What's the difference between PATCH and PUT in SCIM?"`);
+        console.log(`  🎯 Common question: "What's the difference between PATCH and PUT in SCIM?"`);
         console.log(`     PATCH applies surgical changes — only specified fields are modified.`);
         console.log(`     PUT replaces the ENTIRE resource — any field not in the body is`);
         console.log(`     deleted. Always use PATCH for partial updates. PUT is for complete`);
@@ -466,8 +466,8 @@ async function main() {
         console.log(`   with typ: secevent+jwt.)`);
         console.log();
         console.log(`  Step 4: Downstream services receive the event and kill sessions`);
-        console.log(`    Within seconds, every downstream service has terminated the user's`);
-        console.log(`    sessions. Access gone. No waiting for token expiry.`);
+        console.log(`    Each service that receives the event ends the user's sessions. It`);
+        console.log(`    does not wait for the token to expire.`);
         console.log();
         console.log(`  Deprovisioning must be fast. A terminated employee's access should`);
         console.log(`  be gone in seconds, not minutes.`);
@@ -520,23 +520,23 @@ async function main() {
         console.log(`  min 2       DELETE /Users/${scimUser.id}`);
         console.log(`              └─ User disabled in IdP.`);
         console.log();
-        console.log(`  min 2.000   SET event emitted (session-revoked)`);
+        console.log(`  min 2       SET event emitted (session-revoked)`);
         console.log(`              └─ IdP pushes revocation signal to all downstream.`);
         console.log();
-        console.log(`  min 2.001   Downstream receives SET → session killed ✅`);
+        console.log(`  on arrival  Downstream receives SET → session killed ✅`);
         console.log(`              └─ Token still technically "valid" but session is dead.`);
         console.log();
         console.log(`  min 3       API call with token → REJECTED ✅`);
         console.log(`              └─ Session already terminated. Access denied.`);
         console.log();
-        console.log(`  Gap: milliseconds.`);
+        console.log(`  Gap: only the time the SET takes to arrive and be checked.`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "What is the revocation timing gap?"`);
+        console.log(`  🎯 Common question: "What is the revocation timing gap?"`);
         console.log(`     Time between user deprovisioning and token expiry. Self-contained`);
         console.log(`     JWTs can't be revoked until they expire. With a ${tokenTTL / 60}-minute TTL,`);
         console.log(`     that's up to ${tokenTTL / 60} minutes of unauthorized access after termination.`);
-        console.log(`     CAEP closes this gap to milliseconds by pushing real-time`);
-        console.log(`     revocation signals to downstream services.`);
+        console.log(`     With CAEP, the IdP pushes a revocation signal, so a service can`);
+        console.log(`     end the session when the signal arrives.`);
       },
     },
     {
@@ -570,7 +570,7 @@ async function main() {
         console.log(`  │                  │                         │  critical.               │`);
         console.log(`  └──────────────────┴─────────────────────────┴──────────────────────────┘`);
         console.log();
-        console.log(`  🎯 INTERVIEW ALERT: "SCIM vs JIT provisioning — when would you use each?"`);
+        console.log(`  🎯 Common question: "SCIM vs JIT provisioning — when would you use each?"`);
         console.log(`     SCIM = push provisioning, full lifecycle (create/update/delete).`);
         console.log(`     JIT = account created on first login from OIDC claims (Experiment 1).`);
         console.log(`     JIT is simpler but has no deprovisioning mechanism. Use SCIM when`);
@@ -640,8 +640,8 @@ async function main() {
 ║                                                                  ║
 ║  Q: What is the revocation timing gap?                           ║
 ║  A: Time between deprovisioning and token expiry. 10-min TTL     ║
-║     = up to 10 min unauthorized access. CAEP closes it to        ║
-║     milliseconds.                                                ║
+║     = up to 10 min unauthorized access. With CAEP, it lasts      ║
+║     only until the signal arrives.                               ║
 ║                                                                  ║
 ║  Q: SCIM vs JIT provisioning?                                    ║
 ║  A: SCIM = push, full lifecycle. JIT = lazy on first login,      ║

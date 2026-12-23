@@ -1,6 +1,6 @@
 # Experiment 7: SCIM Provisioning + Deprovisioning
 
-Explore the full user lifecycle through SCIM (RFC 7644) — creating users with POST, surgical updates with PATCH, the data-loss danger of PUT, and the DELETE cascade that must happen in seconds, not minutes. See the revocation timing gap that CAEP closes.
+Explore the full user lifecycle through SCIM (RFC 7644) — creating users with POST, surgical updates with PATCH, the data-loss danger of PUT, and the DELETE cascade that must happen in seconds, not minutes. See the revocation timing gap that CAEP shortens.
 
 ## Layer
 
@@ -13,7 +13,7 @@ Explore the full user lifecycle through SCIM (RFC 7644) — creating users with 
 - PATCH operations (replace, add, remove) with the PatchOp schema
 - Why PUT replaces the entire resource and deletes missing fields
 - The DELETE cascade: disable → revoke sessions → emit SET event → downstream kills sessions
-- The revocation timing gap: minutes without CAEP, milliseconds with it
+- The revocation timing gap: without CAEP it lasts until the token expires, with CAEP until the signal arrives
 - SCIM vs JIT provisioning tradeoffs
 - The full identity lifecycle from proofing through deprovisioning
 
@@ -40,6 +40,6 @@ node run.js --no-pause
 - Explain what SCIM is and why it's needed (RFC 7644, push provisioning)
 - Describe the difference between PATCH and PUT in SCIM (and why PUT is dangerous for partial updates)
 - Walk through a proper DELETE cascade (4 steps)
-- Explain the revocation timing gap and how CAEP closes it
+- Explain the revocation timing gap and how CAEP shortens it
 - Compare SCIM vs JIT provisioning and when to use each
 - Trace the full identity lifecycle across all experiments

@@ -248,13 +248,13 @@ ${'═'.repeat(66)}
   No secrets stored. No credentials to leak. The platform provides
   the identity.
 
-  🎯 INTERVIEW ALERT: "What is Workload Identity Federation?"
+  🎯 Common question: "What is Workload Identity Federation?"
      WIF lets workloads authenticate to cloud services using
      platform-native OIDC tokens instead of static secrets. The cloud
      verifies the token against the workload's IdP JWKS — same JWT
      verification as Experiment 1.
 
-  🎯 INTERVIEW ALERT: "What is the Secret Zero problem?"
+  🎯 Common question: "What is the Secret Zero problem?"
      "I need a secret to get my secrets." Static credentials create a
      bootstrapping problem — how do you securely deliver the first
      credential? WIF solves it: the platform (kubelet, VM metadata
@@ -375,7 +375,7 @@ ${'═'.repeat(66)}
   console.log(`  workload token (which the kubelet keeps rotating).`);
   console.log();
 
-  console.log(`  🎯 INTERVIEW ALERT: "How does token exchange work in WIF?"`);
+  console.log(`  🎯 Common question: "How does token exchange work in WIF?"`);
   console.log(`     The workload presents its OIDC token to the cloud's STS. The`);
   console.log(`     STS verifies the signature against the cluster's JWKS, checks`);
   console.log(`     iss/sub/aud, and issues a short-lived cloud access token`);
@@ -505,7 +505,7 @@ ${'═'.repeat(66)}
         console.log(`    Authorization: Bearer ${cloudAccessToken.substring(0, 30)}...`);
         console.log();
 
-        console.log(`  🎯 INTERVIEW ALERT: "Why are short-lived workload tokens better than static API keys?"`);
+        console.log(`  🎯 Common question: "Why are short-lived workload tokens better than static API keys?"`);
         console.log(`     Short-lived tokens expire automatically, are rotated by the`);
         console.log(`     platform, can't be leaked long-term, and are cryptographically`);
         console.log(`     bound to the workload's identity.`);
@@ -597,7 +597,7 @@ ${'═'.repeat(66)}
         console.log(`  proof. The SPIFFE ID is the name.`);
         console.log();
 
-        console.log(`  🎯 INTERVIEW ALERT: "What is SPIFFE?"`);
+        console.log(`  🎯 Common question: "What is SPIFFE?"`);
         console.log(`     A standard for workload identity. Defines SPIFFE IDs`);
         console.log(`     (spiffe://trust-domain/path) and SVIDs (X.509 cert or JWT`);
         console.log(`     proving workload identity). Platform-agnostic — works across`);

@@ -36,7 +36,7 @@ Each experiment simulates both sides of a protocol, prints narrated output one s
   audience validation, you can't distinguish "user authenticated
   with me" from "another service relaying someone else's token."
 
-  🎯 INTERVIEW ALERT: "What's the confused deputy problem?"
+  🎯 Common question: "What's the confused deputy problem?"
      A middle service forwards a token to a downstream service.
      Without aud checking, the downstream accepts it. The fix is
      audience validation + token exchange for cross-service calls.
