@@ -38,7 +38,7 @@ Each invariant is demonstrated by a specific walkthrough that lets you trigger t
 | Presence must be cryptographically verified | [03-webauthn](walkthroughs/experiments/03-webauthn/) | Origin binding in clientDataJSON prevents phishing |
 | Key rotation must maintain integrity | [06-jwks-rotation](walkthroughs/experiments/06-jwks-rotation/) | Overlapping keys during rotation; kid-based selection |
 | Lifecycle events must cascade | [07-scim](walkthroughs/experiments/07-scim/) | DELETE triggers disable → revoke → SET event → downstream kill |
-| Revocation must happen in real time | [08-caep](walkthroughs/experiments/08-caep/) | A Security Event Token tells the service to end a session at once; a plain JWT stays valid until it expires |
+| Revocation must happen in real time | [08-caep](walkthroughs/experiments/08-caep/) | A Security Event Token tells the service that a session was revoked, so the service can end it at once; a plain JWT stays valid until it expires |
 | Workloads must authenticate without static secrets | [09-workload-identity](walkthroughs/experiments/09-workload-identity/) | Platform-attested OIDC tokens with auto-rotation |
 
 ## Walkthroughs
