@@ -317,14 +317,23 @@ ${'═'.repeat(66)}
 
   // Step 1: Verify signature
   const jwksVerifier = createLocalJWKSet(transmitterJwks);
+  const verifySET = set => jwtVerify(set, jwksVerifier, { issuer, audience });
   const { payload: verifiedPayload, protectedHeader: verifiedHeader } =
-    await jwtVerify(sessionRevokedSET, jwksVerifier, {
-      issuer,
-      audience,
-    });
+    await verifySET(sessionRevokedSET);
+
+  // An attacker edits the SET but cannot sign it again. A new jti would beat the duplicate check.
+  const [headerPart, , signaturePart] = sessionRevokedSET.split('.');
+  const editedPayload = Buffer.from(
+    JSON.stringify({ ...sessionRevokedPayload, jti: randomBytes(8).toString('hex') }),
+  ).toString('base64url');
+  const editedResult = await verifySET(`${headerPart}.${editedPayload}.${signaturePart}`).then(
+    () => 'ACCEPTED ✗',
+    err => `REJECTED ✅ (${err.message})`,
+  );
   console.log(`    ✅ Step 1: Verify SET signature against transmitter JWKS`);
   console.log(`       Used kid "${verifiedHeader.kid}" from transmitter's JWKS`);
   console.log(`       jose.jwtVerify() confirmed signature is valid`);
+  console.log(`       Same SET with its jti edited → ${editedResult}`);
   console.log();
 
   // Step 2: Check issuer
@@ -439,9 +448,8 @@ ${'═'.repeat(66)}
         console.log(`  Receiver verification (6 steps):`);
         console.log();
 
-        const verifier = createLocalJWKSet(transmitterJwks);
         const { payload: vPayload, protectedHeader: vHeader } =
-          await jwtVerify(sessionRevokedSET, verifier, { issuer, audience });
+          await verifySET(sessionRevokedSET);
 
         console.log(`    ✅ 1. Signature verified against transmitter JWKS (kid: ${vHeader.kid})`);
         console.log(`    ✅ 2. Issuer "${vPayload.iss}" is trusted`);
@@ -530,9 +538,8 @@ ${'═'.repeat(66)}
         console.log(`  Receiver verification:`);
         console.log();
 
-        const verifier = createLocalJWKSet(transmitterJwks);
         const { payload: vPayload, protectedHeader: vHeader } =
-          await jwtVerify(credentialChangeSET, verifier, { issuer, audience });
+          await verifySET(credentialChangeSET);
 
         console.log(`    ✅ 1. Signature verified (kid: ${vHeader.kid})`);
         console.log(`    ✅ 2. Issuer "${vPayload.iss}" trusted`);
@@ -642,16 +649,16 @@ ${'═'.repeat(66)}
         // Verification
         console.log(`  Receiver verification:`);
         console.log();
-        const verifier = createLocalJWKSet(transmitterJwks);
         const { payload: vPayload } =
-          await jwtVerify(tokenClaimsChangeSET, verifier, { issuer, audience });
+          await verifySET(tokenClaimsChangeSET);
 
         const uri3 = Object.keys(vPayload.events)[0];
         const evt3 = vPayload.events[uri3];
         const jti3 = vPayload.jti;
+        const dup3 = seenJtis.has(jti3);
         seenJtis.add(jti3);
 
-        console.log(`    ✅ Signature verified, iss trusted, jti new`);
+        console.log(`    ✅ Signature verified, iss trusted, jti ${dup3 ? 'duplicate' : 'new'}`);
         console.log(`    ✅ Event: token-claims-change`);
         console.log(`    ✅ Subject: user "${evt3.subject.sub}"`);
         console.log();

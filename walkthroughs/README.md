@@ -76,7 +76,11 @@ From the repo root:
 node --test walkthroughs/lessons.test.js
 ```
 
-This runs `npm ci` and then the lesson, for all nine, and prints a count such as `9 of 9 passed`. It fails if any lesson fails, is skipped or is missing. Each lesson must reach its last line and print the results listed for it in `lessons.test.js`. Two limits: `07-scim` makes no checks of its own, so it only has to run to the end, and in `02-sender-constraint` the accept and reject lines are fixed text, so only the key thumbprint is checked.
+This runs `npm ci` and then the lesson, for all nine, and prints a count such as `9 of 9 passed`. It fails if any lesson fails, is skipped or is missing. Each lesson must reach its last line and print the results listed for it in `lessons.test.js`. Three limits:
+
+- `07-scim` makes no checks of its own, so it only has to run to the end.
+- In `02-sender-constraint` the accept and reject lines are fixed text, so only the key thumbprint is checked.
+- The other signature lessons must also reject a bad signature, so a verifier that accepts everything fails. A step that stops calling its verifier can still pass.
 
 ## Requirements
 

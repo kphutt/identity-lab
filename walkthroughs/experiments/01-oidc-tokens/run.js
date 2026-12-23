@@ -341,11 +341,13 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
     Buffer.from(headerB64, 'base64url').toString()
   );
 
+  // Every check in this lesson goes through this one function, so the scenarios below that must be
+  // rejected also prove that the walkthrough's own check is real.
+  const verifyIdToken = (token, { key = publicKey, issuer = 'https://idp.example.com' } = {}) =>
+    jose.jwtVerify(token, key, { issuer, audience: 'client-app-xyz' });
+
   // Verify the token for real
-  const { payload: verifiedPayload } = await jose.jwtVerify(jwt, publicKey, {
-    issuer: 'https://idp.example.com',
-    audience: 'client-app-xyz',
-  });
+  const { payload: verifiedPayload } = await verifyIdToken(jwt);
 
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log(`
@@ -452,10 +454,7 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
         console.log();
 
         try {
-          await jose.jwtVerify(expiredJwt, publicKey, {
-            issuer: 'https://idp.example.com',
-            audience: 'client-app-xyz',
-          });
+          await verifyIdToken(expiredJwt);
           console.log(`  Result: ACCEPTED (unexpected!)`);
         } catch (e) {
           console.log(`  Signature ✓  Issuer ✓  Audience ✓  Expiry... ${now - pastExp} seconds past.`);
@@ -486,10 +485,7 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
         console.log();
 
         try {
-          await jose.jwtVerify(jwt, wrongPublicKey, {
-            issuer: 'https://idp.example.com',
-            audience: 'client-app-xyz',
-          });
+          await verifyIdToken(jwt, { key: wrongPublicKey });
           console.log(`  Result: ACCEPTED (unexpected!)`);
         } catch (e) {
           console.log(`  Signature ✗  (verification failed)`);
@@ -515,10 +511,7 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
         console.log();
 
         try {
-          await jose.jwtVerify(jwt, publicKey, {
-            issuer: 'https://auth.mycompany.com',
-            audience: 'client-app-xyz',
-          });
+          await verifyIdToken(jwt, { issuer: 'https://auth.mycompany.com' });
           console.log(`  Result: ACCEPTED (unexpected!)`);
         } catch (e) {
           console.log(`  Signature ✓  Expiry ✓  Audience ✓  Issuer... MISMATCH.`);
@@ -539,10 +532,7 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
       name: 'Continue (all checks passing)',
       fn: async () => {
         // Full validation chain
-        const { payload: verified } = await jose.jwtVerify(jwt, publicKey, {
-          issuer: 'https://idp.example.com',
-          audience: 'client-app-xyz',
-        });
+        const { payload: verified } = await verifyIdToken(jwt);
 
         console.log(`  Full validation chain — all checks passing:`);
         console.log();

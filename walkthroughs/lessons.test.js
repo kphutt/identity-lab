@@ -6,6 +6,10 @@
 // should print REJECTED. So an exit code proves little. Each lesson below lists the lines it must
 // print, in order, whose text depends on a real check: a signature, a hash, a claim, a counter.
 // A string must match a whole line. A RegExp covers lines that hold random values.
+//
+// Each lesson that verifies a signature also presents a bad one that must be rejected. In lessons
+// 1, 3, 5, 8 and 9 the good and the bad one go through the same function. So a verifier that starts
+// accepting everything fails here. A step that stops calling its verifier does not.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,6 +44,7 @@ const LESSONS = {
     /1 \(kty\)  → 2 [\s\S]*?3 \(alg\)  → -7 [\s\S]*?-1 \(crv\)  → 1 /,
     /"fmt": "none"/,
     'Result: ✓ Signature valid',
+    'Same signature, but the UV flag flipped: ✗ Signature invalid',
     '✓ Counter increased — not a clone',
     /"fmt": "packed"/,
   ],
@@ -49,6 +54,7 @@ const LESSONS = {
   ],
   '05-passkeys': [
     'Verify with stored public key: ✓ Signature valid',
+    'Same signature, but the UV flag flipped: ✗ Signature invalid',
   ],
   '06-jwks-rotation': [
     '4. jose.jwtVerify() → ACCEPTED ✅',
@@ -68,7 +74,7 @@ const LESSONS = {
   // This lesson makes no checks. All we can prove is that it runs to the end.
   '07-scim': [],
   '08-caep': [
-    'jose.jwtVerify() confirmed signature is valid',
+    'Same SET with its jti edited → REJECTED ✅ (signature verification failed)',
     'iss = "https://idp.example.com" — trusted',
     /jti = "\w+" — first time seen \(accept\)/,
     /jti "\w+" — already seen \(would reject duplicate\)/,
@@ -76,7 +82,7 @@ const LESSONS = {
     '✅ Signature verified, iss trusted, jti new',
   ],
   '09-workload-identity': [
-    'jose.jwtVerify() confirmed signature is valid',
+    'Same token with its sub edited → REJECTED ✅ (signature verification failed)',
     'Matches configured Workload Identity Pool trust — accepted',
     'Matches IAM policy binding — authorized',
     'Token was intended for this STS — accepted',

@@ -796,6 +796,8 @@ When "start experiment N" is invoked, generate:
 
 The experiment must work immediately: `cd walkthroughs/experiments/01-oidc-tokens && npm ci && node run.js`
 
+Run `npm install` once in the new folder and commit the `package-lock.json` it writes. `npm ci` fails without it.
+
 Add the lesson to `walkthroughs/lessons.test.js`, with the result lines it must print. A lesson with no entry there fails the check.
 
 After verification, commit. Then anyone can clone and run.
