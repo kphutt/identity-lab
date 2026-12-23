@@ -252,7 +252,7 @@ async function main() {
   const attestCert = buildSelfSignedCert(attestationPublicKey, attestationPrivateKey, 'Yubico U2F EE');
   const hwPackedSignedData = Buffer.concat([hwRegAuthData, regClientDataHash]);
   const hwPackedSig = sign('sha256', hwPackedSignedData, {
-    key: attestationPrivateKey, dsaEncoding: 'ieee-p1363',
+    key: attestationPrivateKey, dsaEncoding: 'der',
   });
   const hwRegAttObj = buildAttestationObject({
     fmt: 'packed',
@@ -282,7 +282,7 @@ async function main() {
   const authClientDataHash = createHash('sha256').update(authClientDataJSON).digest();
   const passkeyAuthSignedData = Buffer.concat([passkeyAuthAuthData, authClientDataHash]);
   const passkeyAuthSignature = sign('sha256', passkeyAuthSignedData, {
-    key: credentialPrivateKey, dsaEncoding: 'ieee-p1363',
+    key: credentialPrivateKey, dsaEncoding: 'der',
   });
 
   // ── Title Card ──────────────────────────────────────────────
@@ -533,7 +533,7 @@ ${hwLabels.map(l => '  ' + l).join('\n')}
   const signatureResult = signedData => verify(
     'sha256',
     signedData,
-    { key: credentialKeyPair.publicKey, dsaEncoding: 'ieee-p1363' },
+    { key: credentialKeyPair.publicKey, dsaEncoding: 'der' },
     passkeyAuthSignature
   ) ? '✓ Signature valid' : '✗ Signature invalid';
 
