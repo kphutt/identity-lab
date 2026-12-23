@@ -275,6 +275,12 @@ describe('registration refuses', () => {
   it('an RSA key under 2048 bits', () =>
     refused(alice.register('alice', { ...passkey, ...rsa1024, algorithm: -257 }), badKey, alice));
 
+  it('a key whose type does not match the algorithm it claims', async () => {
+    const rsa = createPasskey('rsa', { modulusLength: 2048 }, -7);
+    await refused(alice.register('alice', rsa), badKey, alice);
+    await refused(alice.register('alice', { ...passkey, algorithm: -257 }), badKey, alice);
+  });
+
   it('authenticator data cut off before the credential ID', async () => {
     const authData = authenticatorData(passkey, {}, true).subarray(0, 54);
     await refused(alice.register('alice', passkey, { authData }), 'credential data is too short', alice);
@@ -322,6 +328,17 @@ describe('the server', () => {
   it('refuses a response with nothing in it', async () => {
     await alice.post('/login/options');
     await refused(alice.post('/login/verify', { response: null }), 'authenticatorData is missing', alice);
+  });
+
+  it('asks the browser to verify the user, for a new passkey and at sign-in', async () => {
+    const register = (await alice.post('/register/options', { name: 'alice' })).body;
+    assert.equal(register.authenticatorSelection.userVerification, 'required');
+    assert.equal((await alice.post('/login/options')).body.userVerification, 'required');
+  });
+
+  it('does not let another site put it in a frame', async () => {
+    const { headers } = await alice.post('/login/options');
+    assert.match(headers.get('content-security-policy'), /frame-ancestors 'none'/);
   });
 
   it('keeps its cookies away from scripts and other sites', async () => {

@@ -137,7 +137,8 @@ export function startRelyingParty({ port, now = Date.now }) {
     }
   });
 
-  const origin = () => `http://${RP_ID}:${server.address().port}`;
+  // URL drops the port when it is 80, as browsers do.
+  const origin = () => new URL(`http://${RP_ID}:${server.address().port}`).origin;
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, 'localhost', () => resolve(server));

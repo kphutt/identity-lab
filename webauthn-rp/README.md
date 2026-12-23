@@ -27,7 +27,7 @@ Register a passkey, sign out, then sign in with it. Without a fingerprint reader
 | Origin is exactly this site | A response made for another site | [§13.4.9](https://www.w3.org/TR/webauthn-3/#sctn-validating-origin) |
 | Relying party ID hash is ours | A credential scoped to another domain | [§6.1](https://www.w3.org/TR/webauthn-3/#sctn-authenticator-data) |
 | User was present and verified | A stolen key used without its PIN or fingerprint | [§6.1](https://www.w3.org/TR/webauthn-3/#sctn-authenticator-data) |
-| Credential belongs to the user it claims | One user's passkey opening another's account | [§7.2](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion) step 6 |
+| Credential belongs to the user it claims | On a site that signs in the claimed user, one user's passkey opening another's account. This server signs in the passkey's owner, so here it only catches a mismatched response | [§7.2](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion) step 6 |
 | Signature matches the stored public key | Anyone who knows a credential ID | [§7.2](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion) |
 | Signature counter went up | Some cloned authenticators | [§6.1.1](https://www.w3.org/TR/webauthn-3/#sctn-sign-counter) |
 

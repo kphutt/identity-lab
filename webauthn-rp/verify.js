@@ -87,12 +87,12 @@ export function verifyRegistration(credential, expected) {
   checkClientData(decode(response.clientDataJSON, 'clientDataJSON'), 'webauthn.create', expected);
   const facts = checkAuthenticatorData(authData, expected);
   check(facts.hasCredential, 'no credential was created');
-  const id = readCredentialId(authData);
-  check(credential.id === id, 'credential ID does not match the authenticator data');
   const publicKey = importPublicKey(
     decode(response.publicKey, 'publicKey'),
     response.publicKeyAlgorithm,
   );
+  const id = readCredentialId(authData);
+  check(credential.id === id, 'credential ID does not match the authenticator data');
 
   return { id, publicKey, signCount: facts.signCount, backupEligible: facts.backupEligible };
 }
@@ -114,7 +114,7 @@ export function verifyAuthentication(credential, record, expected) {
   const signed = Buffer.concat([authData, sha256(clientData)]);
   check(verify('sha256', signed, record.publicKey, signature), 'bad signature');
 
-  // Synced passkeys always report 0, so 0 after 0 is fine. Anything else must go up.
+  // Synced passkeys usually report 0 every time, so 0 after 0 is fine. Anything else must go up.
   check(
     facts.signCount > record.signCount || (facts.signCount === 0 && record.signCount === 0),
     'signature counter did not go up',
