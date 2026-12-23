@@ -148,9 +148,10 @@ export function startRelyingParty({ port, now = Date.now }) {
 async function readJson(request) {
   let text = '';
   for await (const chunk of request.setEncoding('utf8')) {
-    text += chunk;
-    if (text.length > MAX_BODY_BYTES) throw new CheckFailed('request is too large');
+    // Read past the limit but keep nothing, or the connection can't carry another request.
+    if (text.length <= MAX_BODY_BYTES) text += chunk;
   }
+  if (text.length > MAX_BODY_BYTES) throw new CheckFailed('request is too large');
   let body;
   try {
     body = JSON.parse(text);

@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { Agent, request } from 'node:http';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { startRelyingParty } from './server.js';
 
@@ -323,6 +324,19 @@ describe('the server', () => {
     await refused(alice.post('/login/verify', '{'), 'request is not a JSON object');
     await refused(alice.post('/login/verify', 'null'), 'request is not a JSON object');
     await refused(alice.post('/login/verify', ' '.repeat(65537)), 'request is too large');
+  });
+
+  it('still answers on the same connection after refusing a huge body', async (t) => {
+    const agent = new Agent({ keepAlive: true, maxSockets: 1 });
+    t.after(() => agent.destroy());
+    const post = (path, body) => new Promise((resolve, reject) => {
+      const headers = { Origin: origin, 'Content-Length': body.length };
+      const call = request(origin + path, { method: 'POST', agent, headers, timeout: 3000 }, (response) =>
+        response.resume().on('end', () => resolve([response.statusCode, call.reusedSocket])));
+      call.on('timeout', () => call.destroy(new Error('no reply in 3s'))).on('error', reject).end(body);
+    });
+    assert.deepEqual(await post('/login/verify', ' '.repeat(1024 * 1024)), [400, false]);
+    assert.deepEqual(await post('/login/options', '{}'), [200, true]);
   });
 
   it('refuses a response with nothing in it', async () => {
