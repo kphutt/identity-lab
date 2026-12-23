@@ -5,9 +5,9 @@
 
 Learn the modern identity stack by building it. Nine interactive CLI simulations — step through each protocol as the relying party, making security decisions and triggering failure modes.
 
-## The Problem
+## Why Simulate
 
-Identity specs are fragmented across dozens of RFCs. Tutorials teach the happy path — they don't show what breaks when you skip audience validation, accept an unsigned token, or cache a revoked key. Reading specs tells you what to implement; simulation lets you trigger the failure modes and see why each check exists.
+Reading a spec tells you what to implement. These lessons let you skip a check, such as audience validation, and see what an attacker can then do.
 
 ## The Stack
 
@@ -38,7 +38,7 @@ Each invariant is demonstrated by a specific walkthrough that lets you trigger t
 | Presence must be cryptographically verified | [03-webauthn](walkthroughs/experiments/03-webauthn/) | Origin binding in clientDataJSON prevents phishing |
 | Key rotation must maintain integrity | [06-jwks-rotation](walkthroughs/experiments/06-jwks-rotation/) | Overlapping keys during rotation; kid-based selection |
 | Lifecycle events must cascade | [07-scim](walkthroughs/experiments/07-scim/) | DELETE triggers disable → revoke → SET event → downstream kill |
-| Revocation must happen in real time | [08-caep](walkthroughs/experiments/08-caep/) | SETs close the JWT revocation gap from minutes to milliseconds |
+| Revocation must happen in real time | [08-caep](walkthroughs/experiments/08-caep/) | A Security Event Token tells the service that a session was revoked, so the service can end it at once; a plain JWT stays valid until it expires |
 | Workloads must authenticate without static secrets | [09-workload-identity](walkthroughs/experiments/09-workload-identity/) | Platform-attested OIDC tokens with auto-rotation |
 
 ## Walkthroughs
@@ -78,8 +78,8 @@ Step through with ENTER. Explore failure modes and attack scenarios at each expl
 
 ## Requirements
 
-- Node.js 18+
-- Nothing else for the walkthroughs. No browser, no external services, no credentials.
+- Node.js 18 or later.
+- Network access to install a walkthrough's packages with `npm ci`. After that, the walkthroughs need no browser, accounts or credentials.
 - A recent browser for the WebAuthn relying party.
 
 ## References
