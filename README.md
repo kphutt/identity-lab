@@ -55,6 +55,12 @@ Each invariant is demonstrated by a specific walkthrough that lets you trigger t
 | 8 | [CAEP](walkthroughs/experiments/08-caep/) — Security Event Tokens, real-time revocation | Enforcement |
 | 9 | [Workload Identity](walkthroughs/experiments/09-workload-identity/) — Platform-attested tokens, token exchange | Cross-cutting |
 
+## Working Implementations
+
+| Project | Layer |
+|---------|-------|
+| [WebAuthn relying party](webauthn-rp/) — Register a passkey and sign in with it in your browser, on localhost | Presence |
+
 ## Design Tradeoffs
 
 CLI simulation vs full stack realism. These walkthroughs simulate protocol flows without a browser, network, or external services. The cost: doesn't exercise real HTTP flows or browser behavior. The benefit: isolates the protocol decisions from infrastructure noise — you can focus on *why* each check exists, not how to configure nginx.
@@ -64,7 +70,7 @@ CLI simulation vs full stack realism. These walkthroughs simulate protocol flows
 ```bash
 git clone https://github.com/kphutt/identity-lab.git
 cd identity-lab/walkthroughs/experiments/01-oidc-tokens
-npm install
+npm ci
 node run.js
 ```
 
@@ -73,7 +79,8 @@ Step through with ENTER. Explore failure modes and attack scenarios at each expl
 ## Requirements
 
 - Node.js 18+
-- Nothing else. No browser, no external services, no credentials.
+- Nothing else for the walkthroughs. No browser, no external services, no credentials.
+- A recent browser for the WebAuthn relying party.
 
 ## References
 

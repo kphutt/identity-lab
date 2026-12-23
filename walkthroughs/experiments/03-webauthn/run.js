@@ -282,7 +282,7 @@ async function main() {
   const authSignedData = Buffer.concat([authAuthData, authClientDataHash]);
   const authSignature = sign('sha256', authSignedData, {
     key: credentialPrivateKey,
-    dsaEncoding: 'ieee-p1363',
+    dsaEncoding: 'der',
   });
 
   // ── Title Card ──────────────────────────────────────────────
@@ -560,12 +560,16 @@ ${flagsLabels.map(l => '               ' + l).join('\n')}
   const { bits: authFlagsBits, labels: authFlagsLabels } = flagsBreakdown(authFlags);
 
   // Show the actual verification
-  const verifyResult = verify(
+  const signatureResult = signedData => verify(
     'sha256',
-    authSignedData,
-    { key: credentialKeyPair.publicKey, dsaEncoding: 'ieee-p1363' },
+    signedData,
+    { key: credentialKeyPair.publicKey, dsaEncoding: 'der' },
     authSignature
-  );
+  ) ? '✓ Signature valid' : '✗ Signature invalid';
+
+  // The same signature must fail once the data it covers changes. Byte 32 is the flags byte.
+  const alteredSignedData = Buffer.from(authSignedData);
+  alteredSignedData[32] ^= 0x04;
 
   console.log(`
   STEP 5: Authentication Ceremony
@@ -611,14 +615,16 @@ ${flagsLabels.map(l => '               ' + l).join('\n')}
      authData (${authAuthData.length} bytes) || hash (32 bytes) = ${authSignedData.length} bytes
      ${authSignedData.toString('hex').slice(0, 40)}...${authSignedData.toString('hex').slice(-16)}
 
-  3. Signature (raw r||s, 64 bytes — NOT DER):
+  3. Signature (ASN.1 DER, ${authSignature.length} bytes):
      ${authSignature.toString('hex').slice(0, 40)}...${authSignature.toString('hex').slice(-16)}
 
-     WebAuthn uses ieee-p1363 format: raw r (32 bytes) || s (32 bytes).
-     This is different from DER encoding used in X.509 certificates.
+     For ES256, WebAuthn uses DER, as X.509 certificates do: a SEQUENCE (30)
+     holding two INTEGERs (02), r and s. The length varies slightly.
+     A JWT signed with ES256 is different: raw r || s, always 64 bytes.
 
   4. Verify ECDSA signature with stored public key:
-     Result: ${verifyResult ? '✓ Signature valid' : '✗ Signature invalid'}
+     Result: ${signatureResult(authSignedData)}
+     Same signature, but the UV flag flipped: ${signatureResult(alteredSignedData)}
 
   5. Check counter: ${authCounter} > ${regCounter} (stored)?
      ${authCounter > regCounter ? '✓ Counter increased — not a clone' : '✗ Counter did not increase'}
@@ -671,7 +677,7 @@ ${flagsLabels.map(l => '               ' + l).join('\n')}
   const packedSignedData = Buffer.concat([packedAuthData, regClientDataHash]);
   const packedSig = sign('sha256', packedSignedData, {
     key: attestationPrivateKey,
-    dsaEncoding: 'ieee-p1363',
+    dsaEncoding: 'der',
   });
 
   const packedAttestationObject = buildAttestationObject({

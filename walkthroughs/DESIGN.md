@@ -515,7 +515,7 @@ Comparison run: attestation "none" vs "packed" with x5c.
 **Authentication:** Re-register first (self-contained). Walk through signature verification step by step:
 1. Compute SHA-256 hash of the clientDataJSON bytes
 2. Concatenate: authenticatorData || hash(clientDataJSON) — this byte order is CRITICAL
-3. Verify the signature over that concatenation using the stored public key
+3. Verify the signature over that concatenation using the stored public key. For ES256 it is ASN.1 DER, not the raw r||s that JWTs use ([WebAuthn §6.5.5](https://www.w3.org/TR/webauthn-3/#sctn-signature-attestation-types))
 4. Check counter > stored counter (clone detection)
 Show the actual bytes being concatenated.
 
@@ -789,11 +789,15 @@ When "start experiment N" is invoked, generate:
   - Title + one-line description
   - Layer (which of the 5 stack layers)
   - What you'll learn (3-5 bullet points)
-  - How to run: `npm install && node run.js` (and `node run.js --no-pause` for full dump)
+  - How to run: `npm ci && node run.js` (and `node run.js --no-pause` for full dump)
   - Optional flags (if any)
   - Estimated time: ~X minutes
   - **After running, you should be able to:** (2-3 specific things the learner can now explain on a whiteboard. These are self-check criteria.)
 
-The experiment must work immediately: `cd walkthroughs/experiments/01-oidc-tokens && npm install && node run.js`
+The experiment must work immediately: `cd walkthroughs/experiments/01-oidc-tokens && npm ci && node run.js`
+
+Run `npm install` once in the new folder and commit the `package-lock.json` it writes. `npm ci` fails without it.
+
+Add the lesson to `walkthroughs/lessons.test.js`, with the result lines it must print. A lesson with no entry there fails the check.
 
 After verification, commit. Then anyone can clone and run.

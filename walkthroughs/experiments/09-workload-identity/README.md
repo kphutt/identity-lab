@@ -22,7 +22,7 @@ Workload Identity Federation eliminates static secrets for machine-to-machine au
 ## How to run
 
 ```bash
-npm install
+npm ci
 node run.js
 ```
 

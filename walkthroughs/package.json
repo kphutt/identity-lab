@@ -1,0 +1,6 @@
+{
+  "name": "walkthroughs",
+  "private": true,
+  "type": "module",
+  "description": "Marks shared/ and lessons.test.js as ES modules, which Node 18 cannot work out for itself. No dependencies: each experiment has its own package.json."
+}

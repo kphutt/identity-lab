@@ -252,7 +252,7 @@ async function main() {
   const attestCert = buildSelfSignedCert(attestationPublicKey, attestationPrivateKey, 'Yubico U2F EE');
   const hwPackedSignedData = Buffer.concat([hwRegAuthData, regClientDataHash]);
   const hwPackedSig = sign('sha256', hwPackedSignedData, {
-    key: attestationPrivateKey, dsaEncoding: 'ieee-p1363',
+    key: attestationPrivateKey, dsaEncoding: 'der',
   });
   const hwRegAttObj = buildAttestationObject({
     fmt: 'packed',
@@ -282,7 +282,7 @@ async function main() {
   const authClientDataHash = createHash('sha256').update(authClientDataJSON).digest();
   const passkeyAuthSignedData = Buffer.concat([passkeyAuthAuthData, authClientDataHash]);
   const passkeyAuthSignature = sign('sha256', passkeyAuthSignedData, {
-    key: credentialPrivateKey, dsaEncoding: 'ieee-p1363',
+    key: credentialPrivateKey, dsaEncoding: 'der',
   });
 
   // ── Title Card ──────────────────────────────────────────────
@@ -530,12 +530,16 @@ ${hwLabels.map(l => '  ' + l).join('\n')}
 
   const { bits: passkeyAuthBits, labels: passkeyAuthLabels } = flagsBreakdown(passkeyAuthFlags);
 
-  const passkeyVerifyResult = verify(
+  const signatureResult = signedData => verify(
     'sha256',
-    passkeyAuthSignedData,
-    { key: credentialKeyPair.publicKey, dsaEncoding: 'ieee-p1363' },
+    signedData,
+    { key: credentialKeyPair.publicKey, dsaEncoding: 'der' },
     passkeyAuthSignature
-  );
+  ) ? '✓ Signature valid' : '✗ Signature invalid';
+
+  // The same signature must fail once the data it covers changes. Byte 32 is the flags byte.
+  const alteredSignedData = Buffer.from(passkeyAuthSignedData);
+  alteredSignedData[32] ^= 0x04;
 
   console.log(`
   STEP 5: Passkey Authentication — Conditional UI
@@ -581,7 +585,8 @@ ${passkeyAuthLabels.map(l => '    ' + l).join('\n')}
 
   authData || SHA-256(clientDataJSON) → ${passkeyAuthSignedData.length} bytes
   Signature: ${passkeyAuthSignature.toString('hex').slice(0, 40)}...
-  Verify with stored public key: ${passkeyVerifyResult ? '✓ Signature valid' : '✗ Signature invalid'}
+  Verify with stored public key: ${signatureResult(passkeyAuthSignedData)}
+  Same signature, but the UV flag flipped: ${signatureResult(alteredSignedData)}
 
   The RP also receives userHandle (the user.id from registration),
   which identifies the account — no username entry needed.
