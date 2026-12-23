@@ -23,6 +23,11 @@ const EXPERIMENTS = fileURLToPath(new URL('./experiments/', import.meta.url));
 
 const NO_KEY = 'Error: "no applicable key found in the JSON Web Key Set"';
 
+// WebAuthn ES256 signatures are ASN.1 DER: a SEQUENCE (30) holding two INTEGERs (02). The raw
+// r||s form that JWTs use is always 64 bytes and fails these.
+const DER_START = '30[34][0-9a-f]02[12][0-9a-f]';
+const DER_LENGTH = /"sig": <(?!64 )\d+ bytes>/;
+
 const LESSONS = {
   '01-oidc-tokens': [
     '"https://idp.example.com" === "https://idp.example.com"',
@@ -43,16 +48,20 @@ const LESSONS = {
   '03-webauthn': [
     /1 \(kty\)  → 2 [\s\S]*?3 \(alg\)  → -7 [\s\S]*?-1 \(crv\)  → 1 /,
     /"fmt": "none"/,
+    new RegExp(`3\\. Signature .*:\\n *${DER_START}`),
     'Result: ✓ Signature valid',
     'Same signature, but the UV flag flipped: ✗ Signature invalid',
     '✓ Counter increased — not a clone',
     /"fmt": "packed"/,
+    DER_LENGTH,
   ],
   '04-oauth2-par': [
     /= "([\w-]{43})"\n\s*Stored code_challenge:\n\s*= "\1"/,
     'Match: YES ✅',
   ],
   '05-passkeys': [
+    DER_LENGTH,
+    new RegExp(`Signature: ${DER_START}`),
     'Verify with stored public key: ✓ Signature valid',
     'Same signature, but the UV flag flipped: ✗ Signature invalid',
   ],

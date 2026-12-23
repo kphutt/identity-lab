@@ -515,7 +515,7 @@ Comparison run: attestation "none" vs "packed" with x5c.
 **Authentication:** Re-register first (self-contained). Walk through signature verification step by step:
 1. Compute SHA-256 hash of the clientDataJSON bytes
 2. Concatenate: authenticatorData || hash(clientDataJSON) — this byte order is CRITICAL
-3. Verify the signature over that concatenation using the stored public key
+3. Verify the signature over that concatenation using the stored public key. For ES256 it is ASN.1 DER, not the raw r||s that JWTs use ([WebAuthn §6.5.5](https://www.w3.org/TR/webauthn-3/#sctn-signature-attestation-types))
 4. Check counter > stored counter (clone detection)
 Show the actual bytes being concatenated.
 
