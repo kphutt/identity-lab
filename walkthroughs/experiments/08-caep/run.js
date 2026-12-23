@@ -547,7 +547,7 @@ ${'═'.repeat(66)}
         const jti2 = vPayload.jti;
         const dup2 = seenJtis.has(jti2);
         seenJtis.add(jti2);
-        console.log(`    ✅ 3. jti "${jti2}" — ${dup2 ? 'duplicate' : 'new (accepted)'}`);
+        console.log(`    ✅ 3. jti "${jti2}" — ${dup2 ? 'already seen (would reject duplicate)' : 'new (accepted)'}`);
 
         const uri2 = Object.keys(vPayload.events)[0];
         const evt2 = vPayload.events[uri2];
@@ -658,7 +658,7 @@ ${'═'.repeat(66)}
         const dup3 = seenJtis.has(jti3);
         seenJtis.add(jti3);
 
-        console.log(`    ✅ Signature verified, iss trusted, jti ${dup3 ? 'duplicate' : 'new'}`);
+        console.log(`    ✅ Signature verified, iss trusted, jti ${dup3 ? 'already seen (would reject duplicate)' : 'new'}`);
         console.log(`    ✅ Event: token-claims-change`);
         console.log(`    ✅ Subject: user "${evt3.subject.sub}"`);
         console.log();
