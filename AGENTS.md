@@ -7,8 +7,9 @@ A collection of hands-on projects for learning the modern identity protocol stac
 | Project | Description | Status |
 |---------|-------------|--------|
 | `walkthroughs/` | Interactive CLI protocol simulations | Complete |
+| `webauthn-rp/` | WebAuthn relying party on localhost, no dependencies | Complete |
 
-The repo accommodates peer directories — additional projects (e.g., a working WebAuthn RP or OAuth2 authorization server) could sit alongside `walkthroughs/` if added later.
+The repo accommodates peer directories — additional projects (e.g., an OAuth2 authorization server) could sit alongside these if added later.
 
 ## The 5-Layer Stack Model
 
@@ -54,12 +55,14 @@ identity-lab/
 │   ├── experiments/                       ← One directory per experiment
 │   └── notes/                             ← Personal observations (gitignored)
 │
+├── webauthn-rp/                           ← Working WebAuthn relying party (own README and tests)
+│
 └── [future peer projects]
 ```
 
 ## Rules
 
-- No root-level `package.json`. Each experiment has its own inside `walkthroughs/experiments/`.
+- No root-level `package.json`. Each experiment has its own inside `walkthroughs/experiments/`, and each peer project has its own.
 - `walkthroughs/shared/` starts empty. Inline helpers in Experiment 1, refactor to shared/ from Experiment 2.
 - Experiment directories start empty (`.gitkeep`). Code is added with "start experiment N".
 - `walkthroughs/notes/` is gitignored.

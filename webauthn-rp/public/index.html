@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>WebAuthn relying party</title>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <h1>WebAuthn relying party</h1>
+    <p id="status" role="status">Loading</p>
+    <form id="register">
+      <label>Name <input name="name" required pattern="[a-z0-9]{1,32}" autocomplete="off"></label>
+      <button>Register a passkey</button>
+    </form>
+    <p>
+      <button id="login">Sign in with a passkey</button>
+      <button id="logout">Sign out</button>
+    </p>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "webauthn-rp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A working WebAuthn relying party: register a passkey and sign in with it",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

@@ -9,12 +9,20 @@
 #
 # Where checks run, and why this repo has these: ai-toolkit/docs/where-checks-run.md
 
-# This repo has no test or lint suite to mirror, so the secret scan is the whole local gate --
-# which is also all the previous shared hook provided. Add hooks here if the repo gains a suite.
+# The secret scan covers every commit. The webauthn-rp tests run when that directory changes.
 
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
       - id: gitleaks
+        stages: [pre-commit]
+  - repo: local
+    hooks:
+      - id: webauthn-rp-tests
+        name: webauthn-rp tests
+        entry: node --test webauthn-rp/rp.test.js
+        language: system
+        files: ^webauthn-rp/
+        pass_filenames: false
         stages: [pre-commit]
