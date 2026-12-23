@@ -119,7 +119,7 @@ No unannotated fields. If it appears in the output, it gets an explanation. This
 
 ### Principle 11: Terminology on first use, reminders on reuse
 
-Every acronym, protocol name, and technical term must be expanded and explained on first use within an experiment. Not just the expansion — what it IS, what it DOES, and why the learner should care. The learner should be able to say the term confidently in an interview after seeing it once.
+Every acronym, protocol name, and technical term must be expanded and explained on first use within an experiment. Not just the expansion — what it IS, what it DOES, and why the learner should care. The learner should be able to say the term confidently after seeing it once.
 
 When a term from a previous experiment reappears in a later experiment, include a one-line parenthetical reminder on first reuse. Example: "aud (audience — who the token is for, from Experiment 1)". The learner should never need to go back to a previous experiment to remember what a term means.
 
@@ -268,8 +268,8 @@ every claim, validates them step by step, and then breaks them.
 
   🎯 Common question: "Why not just use long-lived tokens?"
      Shorter TTL = smaller theft window. The tradeoff: too short =
-     constant re-auth. CAEP (Experiment 8) closes the gap — revoke
-     in real time instead of waiting for expiry.
+     constant re-auth. CAEP (Experiment 8) shortens the gap — revoke
+     on a signal instead of waiting for expiry.
 
                                                 ▸ press ENTER ◂
 
@@ -394,7 +394,7 @@ Validation walkthrough — every check in order, narrated. Then an exploration p
 
 Exploration point — "Token Validation Lab":
 - **Skip audience check** → confused deputy attack. Token meant for Service A accepted by Service B. Show the attack, explain the fix (aud validation + token exchange).
-- **Accept an expired token** → expired 1 hour ago, sig still valid. Show rejection. Explain: short TTLs limit blast radius; CAEP (Continuous Access Evaluation Protocol, Experiment 8) closes the gap for real-time revocation.
+- **Accept an expired token** → expired 1 hour ago, sig still valid. Show rejection. Explain: short TTLs limit blast radius; CAEP (Continuous Access Evaluation Protocol, Experiment 8) shortens the gap by revoking on a signal.
 - **Verify with wrong key** → kid mismatch or different keypair. Show signature failure. Explain: this is what happens during botched key rotation (see Experiment 6).
 - **Accept token from untrusted issuer** → iss doesn't match the RP's trusted issuer list. Show rejection. Explain: issuer validation defines your trust boundary. Accepting tokens from unknown issuers means anyone can assert identity to your service.
 - **Continue (all checks passing)** → show the full validation chain succeeding, every check annotated. Then show the token exchange (RFC 8693) flow as the correct cross-service call pattern: client sends subject_token + audience parameter to the STS (Security Token Service — the server that performs token exchanges), gets back a new token with the correct aud. Show the exchange request and response with `↳` annotations for: grant_type (urn:ietf:params:oauth:grant-type:token-exchange), subject_token, subject_token_type, audience, and the response with the new access_token.
@@ -460,7 +460,7 @@ DBSC flow — walk through each step with narrated request/response:
 7. Server verifies signature against stored public key → session refreshed
 8. Attack scenario: stolen cookie on a different machine → attacker can't sign the challenge (no TPM private key) → session refresh fails → cookie is useless
 
-Note: DBSC can't be simulated with real TPM in Node. Mock the keypair generation and signature flow. Narrate what the TPM does. The protocol flow is real; the hardware binding is narrated. This is fine — the interview asks about the architecture, not TPM APIs.
+Note: DBSC can't be simulated with real TPM in Node. Mock the keypair generation and signature flow. Narrate what the TPM does. The protocol flow is real; the hardware binding is narrated. This is fine — the lesson is about the architecture, not TPM APIs.
 
 Per-site key scoping (each site gets its own keypair — prevents cross-site tracking). Status: W3C draft, Chrome implementation.
 
@@ -701,7 +701,7 @@ Exploration point — "Lifecycle Operations Lab":
 - **PATCH (surgical update)** → show the PATCH request changing active=false and adding an email. Show the before and after resource side by side. Only the specified fields changed, everything else preserved. Explain: PATCH is the safe update method for partial modifications.
 - **PUT (full replace)** → show a PUT request that includes name and active but OMITS the emails field. Show before: user has 2 emails. Show after: user has 0 emails — the emails field is GONE. Emails were DELETED because PUT replaces the ENTIRE resource; any field not in the PUT body is removed. Explain: this is why PATCH is safer. Never use PUT for partial updates. PUT means "this is the complete new state of this resource."
 - **DELETE with proper cascade** → DELETE /Users/123. Show the cascade step by step: (1) set active=false, (2) revoke all active sessions at downstream services, (3) emit a CAEP (Continuous Access Evaluation Protocol — real-time revocation signals, covered fully in Experiment 8) session-revoked event, (4) downstream resource servers receive the event and kill sessions without waiting for the token to expire. Show the SET event. Explain: deprovisioning must be fast. A terminated employee's access should be gone in seconds, not minutes.
-- **DELETE without CAEP** → same DELETE, but no CAEP event. Show: user is disabled in the IdP. But the user's existing sessions at downstream services (with valid JWTs from Experiment 1) continue working. With a 10-minute token TTL, that's up to 10 minutes of access after termination. Show the timeline: minute 0 → DELETE → minute 3 → API call → ACCEPTED (token still valid) → minute 10 → token expires → REJECTED. Explain: this is the revocation timing gap CAEP closes.
+- **DELETE without CAEP** → same DELETE, but no CAEP event. Show: user is disabled in the IdP. But the user's existing sessions at downstream services (with valid JWTs from Experiment 1) continue working. With a 10-minute token TTL, that's up to 10 minutes of access after termination. Show the timeline: minute 0 → DELETE → minute 3 → API call → ACCEPTED (token still valid) → minute 10 → token expires → REJECTED. Explain: this is the revocation timing gap CAEP shortens.
 - **Continue** → SCIM vs JIT comparison. SCIM (push provisioning): IdP pushes create/update/delete to services independently of login. Full lifecycle control. JIT (Just-In-Time provisioning): user account created on first login using OIDC token claims (from Experiment 1) — no pre-provisioning needed. Tradeoff: SCIM handles the full lifecycle (pre-provision before first login, update attributes, deprovisioning) while JIT only creates on first auth and has no deprovisioning mechanism. Show a comparison table: provisioning timing, attribute updates, deprovisioning, complexity.
 
 Summary card: full identity lifecycle — IAL (Identity Assurance Level, NIST 800-63: IAL1 = self-asserted, IAL2 = remote identity proofing with photo ID + selfie, IAL3 = in-person verification with a trained operator) verification → WebAuthn registration (Experiment 3) → SCIM/JIT provisioning → authentication → session binding with DBSC (Experiment 2) → API access with DPoP (Experiment 2) → deprovisioning (SCIM DELETE + CAEP Experiment 8).
@@ -711,7 +711,7 @@ Summary card: full identity lifecycle — IAL (Identity Assurance Level, NIST 80
 ### Experiment 8: CAEP / Shared Signals Framework
 **Layer:** Enforcement
 
-CAEP (Continuous Access Evaluation Protocol) is part of the SSF (Shared Signals Framework — the umbrella spec that defines how transmitters publish events and receivers consume them). Services publish real-time security events so other services can react immediately. This solves the JWT revocation gap: self-contained tokens (from Experiment 1) can't be revoked until they expire, but CAEP signals tell the resource server to drop the session NOW.
+CAEP (Continuous Access Evaluation Protocol) is part of the SSF (Shared Signals Framework — the umbrella spec that defines how transmitters publish events and receivers consume them). Services publish real-time security events so other services can react immediately. This shortens the JWT revocation gap: self-contained tokens (from Experiment 1) can't be revoked until they expire, but CAEP signals tell the resource server to drop the session NOW.
 
 Key terms:
 - **Transmitter** — the service that detects a security event and sends it. Example: IdP detects password reset.

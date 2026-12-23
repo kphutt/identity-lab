@@ -473,7 +473,7 @@ ${jwtLines.map(l => '  ' + l).join('\n')}
         console.log(`  🎯 Common question: "Why not just use long-lived tokens?"`);
         console.log(`     Shorter TTL = smaller theft window. The tradeoff: too short =`);
         console.log(`     constant re-auth. CAEP (Continuous Access Evaluation Protocol,`);
-        console.log(`     Experiment 8) closes the gap — revoke in real time instead of`);
+        console.log(`     Experiment 8) shortens the gap — revoke on a signal instead of`);
         console.log(`     waiting for expiry.`);
       },
     },

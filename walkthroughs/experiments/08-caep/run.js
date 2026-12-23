@@ -159,7 +159,7 @@ ${'═'.repeat(66)}
   Step through with ENTER. Use --no-pause for full dump.
 ${'═'.repeat(66)}
 
-  Two specs, one goal: close the JWT revocation gap.
+  Two specs, one goal: shorten the JWT revocation gap.
 
   SSF (Shared Signals Framework) — the delivery plumbing. Defines
   transmitters, receivers, streams, push/poll delivery, and stream
@@ -470,7 +470,7 @@ ${'═'.repeat(66)}
         console.log(`  The session is dead. Next API call → 401 Unauthorized.`);
         console.log(`  The service did not wait for the token to expire.`);
         console.log();
-        console.log(`  🎯 Common question: "How does CAEP solve the JWT revocation gap?"`);
+        console.log(`  🎯 Common question: "How does CAEP shorten the JWT revocation gap?"`);
         console.log(`     When a user is deprovisioned (SCIM DELETE), the IdP pushes a`);
         console.log(`     session-revoked SET to the resource server. The receiver verifies`);
         console.log(`     the SET signature, finds the session, and kills it immediately —`);

@@ -107,7 +107,7 @@ async function main() {
   Get deprovisioning wrong and a terminated employee keeps access for
   minutes. This experiment covers the REST API that pushes user lifecycle
   events to downstream services, and the revocation timing gap that
-  CAEP closes.
+  CAEP shortens.
 
   Builds on: Experiment 1 (OIDC tokens, JWTs)
              Experiment 2 (DPoP, DBSC session binding)
