@@ -1,6 +1,5 @@
 # Dependabot runs on GitHub's side on its own schedule (a GitHub-managed job, not a workflow
-# in this repo) and does not use this repo's Actions minutes. This repo has no
-# .github/workflows, so there is no "github-actions" entry; add one with the first workflow.
+# in this repo) and does not use this repo's Actions minutes.
 version: 2
 updates:
   # One package.json + package-lock.json per walkthrough experiment. Grouped by dependency
@@ -17,6 +16,14 @@ updates:
     # Every release-age delay is 7 days: Dependabot won't propose a release until it has been
     # public for 7 days, so a compromised or yanked release is usually caught upstream first.
     # Security updates skip the cooldown.
+    cooldown:
+      default-days: 7
+
+  # The workflow pins its actions to commit SHAs; this keeps those pins current.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
     cooldown:
       default-days: 7
 

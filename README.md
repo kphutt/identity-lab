@@ -64,7 +64,7 @@ CLI simulation vs full stack realism. These walkthroughs simulate protocol flows
 ```bash
 git clone https://github.com/kphutt/identity-lab.git
 cd identity-lab/walkthroughs/experiments/01-oidc-tokens
-npm install
+npm ci
 node run.js
 ```
 

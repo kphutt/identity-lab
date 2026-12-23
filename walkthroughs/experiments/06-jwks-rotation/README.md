@@ -18,7 +18,7 @@ Explore OIDC Discovery, JWKS with multiple keys, kid-based key selection, Cache-
 ## How to run
 
 ```bash
-npm install && node run.js
+npm ci && node run.js
 ```
 
 Interactive mode steps through one screen at a time. Press ENTER to advance.

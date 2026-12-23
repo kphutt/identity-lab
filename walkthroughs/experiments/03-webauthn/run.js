@@ -560,12 +560,16 @@ ${flagsLabels.map(l => '               ' + l).join('\n')}
   const { bits: authFlagsBits, labels: authFlagsLabels } = flagsBreakdown(authFlags);
 
   // Show the actual verification
-  const verifyResult = verify(
+  const signatureResult = signedData => verify(
     'sha256',
-    authSignedData,
+    signedData,
     { key: credentialKeyPair.publicKey, dsaEncoding: 'ieee-p1363' },
     authSignature
-  );
+  ) ? '✓ Signature valid' : '✗ Signature invalid';
+
+  // The same signature must fail once the data it covers changes. Byte 32 is the flags byte.
+  const alteredSignedData = Buffer.from(authSignedData);
+  alteredSignedData[32] ^= 0x04;
 
   console.log(`
   STEP 5: Authentication Ceremony
@@ -618,7 +622,8 @@ ${flagsLabels.map(l => '               ' + l).join('\n')}
      This is different from DER encoding used in X.509 certificates.
 
   4. Verify ECDSA signature with stored public key:
-     Result: ${verifyResult ? '✓ Signature valid' : '✗ Signature invalid'}
+     Result: ${signatureResult(authSignedData)}
+     Same signature, but the UV flag flipped: ${signatureResult(alteredSignedData)}
 
   5. Check counter: ${authCounter} > ${regCounter} (stored)?
      ${authCounter > regCounter ? '✓ Counter increased — not a clone' : '✗ Counter did not increase'}

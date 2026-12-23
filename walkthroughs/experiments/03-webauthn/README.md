@@ -18,7 +18,7 @@ WebAuthn replaces passwords with public-key cryptography. The browser mediates b
 ## How to run
 
 ```bash
-npm install && node run.js
+npm ci && node run.js
 ```
 
 Interactive mode steps through one screen at a time. Press ENTER to advance.

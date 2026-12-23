@@ -304,16 +304,25 @@ ${'═'.repeat(66)}
 
   // Step 1: Verify signature against cluster JWKS
   const clusterJwksVerifier = createLocalJWKSet(clusterJwks);
+  const verifyClusterToken = (token, expected) => jwtVerify(token, clusterJwksVerifier, expected);
+  const stsExpects = { issuer: clusterIssuer, audience: stsUrl };
   const { payload: verifiedWorkload, protectedHeader: verifiedWorkloadHeader } =
-    await jwtVerify(workloadToken, clusterJwksVerifier, {
-      issuer: clusterIssuer,
-      audience: stsUrl,
-    });
+    await verifyClusterToken(workloadToken, stsExpects);
+
+  // A workload edits its own token to claim another service account, but cannot sign it again.
+  const [tokenHeader, , tokenSignature] = workloadToken.split('.');
+  const editedPayload = Buffer.from(
+    JSON.stringify({ ...workloadPayload, sub: `system:serviceaccount:${namespace}:admin` }),
+  ).toString('base64url');
+  const editedResult = await verifyClusterToken(
+    `${tokenHeader}.${editedPayload}.${tokenSignature}`, stsExpects,
+  ).then(() => 'ACCEPTED ✗', err => `REJECTED ✅ (${err.message})`);
 
   console.log(`    ✅ Step 1: Verify signature against cluster JWKS`);
   console.log(`       Fetched JWKS from ${clusterIssuer}/.well-known/openid-configuration`);
   console.log(`       Found key by kid "${verifiedWorkloadHeader.kid}"`);
   console.log(`       jose.jwtVerify() confirmed signature is valid`);
+  console.log(`       Same token with its sub edited → ${editedResult}`);
   console.log();
 
   // Step 2: Check issuer matches configured trust
@@ -458,12 +467,8 @@ ${'═'.repeat(66)}
         console.log(`  STS verification (5 steps):`);
         console.log();
 
-        const verifier = createLocalJWKSet(clusterJwks);
         const { payload: vPayload, protectedHeader: vHeader } =
-          await jwtVerify(workloadToken, verifier, {
-            issuer: clusterIssuer,
-            audience: stsUrl,
-          });
+          await verifyClusterToken(workloadToken, stsExpects);
 
         console.log(`    ✅ 1. Signature verified against cluster JWKS (kid: ${vHeader.kid})`);
         console.log(`    ✅ 2. Issuer "${vPayload.iss}" matches configured trust`);
@@ -580,9 +585,8 @@ ${'═'.repeat(66)}
         // Verify the SVID
         console.log(`  Verifying the SVID:`);
         console.log();
-        const svidVerifier = createLocalJWKSet(clusterJwks);
         const { payload: vSvid, protectedHeader: vSvidHeader } =
-          await jwtVerify(spiffeSvid, svidVerifier);
+          await verifyClusterToken(spiffeSvid);
         console.log(`    ✅ Signature verified (kid: ${vSvidHeader.kid})`);
         console.log(`    ✅ Subject: ${vSvid.sub}`);
         console.log(`    ✅ Audience: ${vSvid.aud}`);
