@@ -8,6 +8,6 @@
     "start": "node run.js"
   },
   "dependencies": {
-    "cbor-x": "1.6.6"
+    "cbor-x": "1.6.9"
   }
 }
